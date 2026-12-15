@@ -59,7 +59,7 @@ input:focus-visible{outline:3px solid var(--acc)}
       <button id="mRace"><span>🏃‍♀️</span><div>Wettrennen<small>Renn, sammle und weich aus</small></div></button>
       <button id="mStack"><span>🌾</span><div>Heuballen-Turm<small>Stapel so hoch du kannst</small></div></button>
       <button id="mGift"><span>🎁</span><div>Geschenke-Lauf<small>Trag die Geschenke zum Haus</small></div></button>
-      <button id="mMulti"><span>👯</span><div>Zu zweit spielen<small>Mit deiner Freundin übers Internet</small></div></button>
+      <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 3 Freundinnen übers Internet</small></div></button>
     </div>
   </div>
   <div class="screen" id="start" hidden>
@@ -91,12 +91,12 @@ input:focus-visible{outline:3px solid var(--acc)}
   </div>
   <div class="screen" id="mp" hidden>
     <div class="big">👯</div>
-    <h2>Zu zweit spielen</h2>
+    <h2>Zusammen spielen</h2>
     <p><b>Dein Name:</b></p>
     <div class="field"><input id="myName" maxlength="12" placeholder="Name" autocomplete="off"></div>
     <p><b>Euer Geheimwort:</b></p>
     <div class="field"><input id="roomWord" maxlength="16" placeholder="z.B. EINHORN7" autocomplete="off"></div>
-    <p>Denkt euch zusammen ein Wort aus. Ihr müsst beide genau dasselbe eintippen.</p>
+    <p>Denkt euch zusammen ein Wort aus. Alle müssen genau dasselbe eintippen. Bis zu 4 können mitspielen.</p>
     <button id="mpConnect">Verbinden</button>
     <p id="mpStatus" aria-live="polite"></p>
     <button class="ghost" data-menu>Zurück zum Menü</button>
@@ -104,6 +104,7 @@ input:focus-visible{outline:3px solid var(--acc)}
   <div class="screen" id="mpPick" hidden>
     <div class="big">🔗</div>
     <h2 id="mpPickTitle">Verbunden!</h2>
+    <p id="mpRoster"></p>
     <p>Welches Spiel wollt ihr spielen?</p>
     <div class="games">
       <button id="pRace"><span>🏃‍♀️</span><div>Wettrennen<small>Wer ist zuerst im Ziel?</small></div></button>
@@ -227,7 +228,7 @@ function update(dt){
     if(r.d>=RACE)r.v=Math.max(2,r.v*.98);
     r.d+=r.v*dt;r.anim+=r.v*dt*.02;
   }
-  if(MP.on&&S.state!=='count'){const f=MP.f;f.td+=(f.fin?2:6)*dt;f.d+=(f.td-f.d)*.2*dt;f.x+=(f.tx-f.x)*.25*dt;f.anim+=6*dt*.02}
+  if(MP.on&&S.state!=='count')for(const o of others()){const f=o.f;f.td+=(f.fin?2:6)*dt;f.d+=(f.td-f.d)*.2*dt;f.x+=(f.tx-f.x)*.25*dt;f.anim+=6*dt*.02}
   if(S.state==='run'){
     spawn();
     for(const o of S.objs){
@@ -241,8 +242,8 @@ function update(dt){
     S.objs=S.objs.filter(o=>o.d>p.d-200);
     if(p.d>=RACE){
       S.state='done';
-      S.place=1+S.rivals.filter(r=>r.d>=RACE).length+(MP.on&&MP.f.fin?1:0);
-      mpSend({t:'s',d:RACE,x:p.x,z:0,coins:S.coins,fin:true,place:S.place});
+      S.place=1+S.rivals.filter(r=>r.d>=RACE).length+(MP.on?others().filter(o=>o.f.fin).length:0);
+      mpSend({t:'s',pid:MP.me,d:RACE,x:p.x,z:0,coins:S.coins,fin:true,place:S.place});
       snd(660,.15);setTimeout(()=>snd(880,.15),150);setTimeout(()=>snd(1320,.3),300);
       setTimeout(finish,1200);
     }
@@ -251,14 +252,14 @@ function update(dt){
   S.fx=S.fx.filter(f=>f.life>0);
 }
 
-function livePlace(){return 1+S.rivals.filter(r=>r.d>S.p.d).length+(MP.on&&MP.f.d>S.p.d?1:0)}
+function livePlace(){return 1+S.rivals.filter(r=>r.d>S.p.d).length+(MP.on?others().filter(o=>o.f.d>S.p.d).length:0)}
 
 function finish(){
   if(mode!=='race')return;
-  const pts=S.coins*10+[0,300,200,100,0,0][S.place];
+  const pts=S.coins*10+([0,300,200,100][S.place]||0);
   const rec=pts>best;if(rec){best=pts;try{localStorage.setItem('wettrennen-best',best)}catch(e){}}
-  showEnd(['','🥇','🥈','🥉','🏃‍♀️','🏃‍♀️'][S.place],
-    ['','Gold! Du hast gewonnen!','Silber! Super gelaufen!','Bronze! Gut gemacht!','Platz 4 – nächstes Mal klappt\'s!','Platz 5 – nächstes Mal klappt\'s!'][S.place],
+  showEnd(['','🥇','🥈','🥉'][S.place]||'🏃‍♀️',
+    ['','Gold! Du hast gewonnen!','Silber! Super gelaufen!','Bronze! Gut gemacht!'][S.place]||`Platz ${S.place} – nächstes Mal klappt's!`,
     `${S.coins} Münzen gesammelt · ${pts} Punkte${rec?' · Neuer Rekord!':' · Rekord: '+best}`);
   if(MP.on)mpEndText();
   S.state='over';
@@ -357,7 +358,7 @@ function drawHUD(){
   g.fillStyle='#fff';g.fillRect(318,42,4,18);
   const dot=(d,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(20+Math.min(1,Math.max(0,d/RACE))*300,51,r,0,7);g.fill()};
   dot(S.rivals[0].d,'#e8742c',5);dot(S.rivals[1].d,'#d6d3d1',5);dot(S.rivals[2].d,'#8b5a2b',5);
-  if(MP.on)dot(MP.f.d,MP.fshirt,6);
+  if(MP.on)for(const o of others())dot(o.f.d,o.col,6);
   dot(p.d,shirt,7);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
   g.fillStyle='#fff';g.font='bold 18px "Baloo 2",sans-serif';g.textAlign='left';
   g.fillText('Platz '+livePlace(),20,34);
@@ -373,7 +374,7 @@ function draw(){
     const y=PY-(r.d-S.p.d);
     if(y>-60&&y<H+60)drawRunner(LANES[r.lane],y,0,r.anim,{fox:'#16a34a',hare:'#0ea5e9',bear:'#dc2626'}[r.kind],r.kind,'');
   }
-  if(MP.on){const f=MP.f,y=PY-(f.d-S.p.d);if(y>-60&&y<H+60){drawRunner(f.x,y,f.z,f.anim,MP.fshirt,'girl','2');g.font='bold 14px "Baloo 2",sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText(MP.fname,f.x,y-f.z-44)}}
+  if(MP.on)others().forEach((o,i)=>{const f=o.f,y=PY-(f.d-S.p.d);if(y>-60&&y<H+60){drawRunner(f.x,y,f.z,f.anim,o.col,'girl',String(i+2));g.font='bold 14px "Baloo 2",sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText(o.name,f.x,y-f.z-44)}});
   if(S.p.boost>0){g.fillStyle='rgba(255,230,0,.35)';for(let i=1;i<5;i++){g.beginPath();g.arc(S.p.x,PY+i*14,14-i*2,0,7);g.fill()}}
   const blink=S.p.stun>0&&Math.floor(S.t/5)%2;
   if(!blink)drawRunner(S.p.x,PY,S.p.z,S.p.anim,shirt,'girl','1');
@@ -450,7 +451,7 @@ function sover(){
   const title=h>=40?'Wahnsinn, ein Riesenturm!':h>=25?'Super hoch!':h>=15?'Toll gestapelt!':h>=7?'Gut gemacht!':'Daneben! Nochmal?';
   showEnd(medal,title,`${h} Heuballen hoch${rec&&h>0?' · Neuer Rekord!':' · Rekord: '+sbest}`);
   T.state='over';
-  if(MP.on){mpSend({t:'h',h,over:true});mpEndText()}
+  if(MP.on){mpSend({t:'h',pid:MP.me,h,over:true});mpEndText()}
 }
 
 function supdate(dt){
@@ -626,10 +627,10 @@ function sdraw(){
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(8,8,384,48,14);g.fill();
   g.font='bold 20px "Baloo 2",sans-serif';g.fillStyle='#fff';g.textAlign='left';g.fillText('Höhe: '+(T.bales.length-1),22,40);
   g.textAlign='right';g.fillStyle='#ffd23f';
-  if(MP.on){g.fillText(MP.fname+': '+MP.fh+(MP.fover?' ✋':''),378,40);
-    // Hoehen-Leiste: du und deine Freundin
-    const mx=Math.max(10,T.bales.length-1,MP.fh)+3;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(374,80,16,420,8);g.fill();
-    for(const [h,c] of [[MP.fh,MP.fshirt],[T.bales.length-1,'#ffd23f']]){g.fillStyle=c;g.beginPath();g.arc(382,500-h/mx*420,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  if(MP.on){g.fillText('Rekord: '+sbest,378,40);board(o=>o.h+(o.hover?' ✋':''));
+    // Hoehen-Leiste: alle zusammen
+    const os=others(),mx=Math.max(10,T.bales.length-1,...os.map(o=>o.h))+3;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(374,170,16,360,8);g.fill();
+    for(const [h,c] of [...os.map(o=>[o.h,o.col]),[T.bales.length-1,'#ffd23f']]){g.fillStyle=c;g.beginPath();g.arc(382,530-h/mx*360,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
   }else g.fillText('Rekord: '+sbest,378,40);
   if(T.msg){g.globalAlpha=Math.min(1,T.msg.life/30);txt(T.msg.txt,200,110,30,'#fff');g.globalAlpha=1}
   if(T.state==='play'&&T.bales.length===1&&T.cur)txt('Tippen zum Fallenlassen!',200,150,24);
@@ -688,7 +689,7 @@ function gupdate(dt){
     if(o.mode==='left'){o.x-=osp*dt;o.dir=-1;o.walk+=dt;if(o.x<LZ-20){o.mode='pick';o.want=rng()<.4?3:2}}
     else if(o.mode==='pick'){o.pickT+=dt;if(o.pickT>22){o.pickT=0;o.carry++;if(o.carry>=o.want)o.mode='right'}}
     else{o.x+=osp*dt;o.dir=1;o.walk+=dt;if(o.x>RZ+20){o.score+=o.carry;o.carry=0;o.mode='left'}}
-  }else{const nx=o.x+(o.tx-o.x)*.25*dt;if(Math.abs(nx-o.x)>.3){o.dir=nx>o.x?1:-1;o.walk+=dt}o.x=nx}
+  }else for(const q of others().map(x=>x.gg)){const nx=q.x+(q.tx-q.x)*.25*dt;if(Math.abs(nx-q.x)>.3){q.dir=nx>q.x?1:-1;q.walk+=dt}q.x=nx}
   // Hindernisse
   G.next-=dt;
   if(G.next<=0){
@@ -715,11 +716,11 @@ function gupdate(dt){
   for(const d of G.debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=.35*dt;d.rot+=.1*dt}
   G.debris=G.debris.filter(d=>d.y<H+30);
   for(const f of G.fx){f.y-=.7*dt;f.life-=dt}G.fx=G.fx.filter(f=>f.life>0);
-  if(G.left<=0){G.left=0;G.state='over';snd(660,.15);setTimeout(()=>snd(990,.3),160);if(MP.on)mpSend({t:'g',x:p.x,z:0,carry:0,score:p.score,dir:p.dir,over:true});setTimeout(gover,900)}
+  if(G.left<=0){G.left=0;G.state='over';snd(660,.15);setTimeout(()=>snd(990,.3),160);if(MP.on)mpSend({t:'g',pid:MP.me,x:p.x,z:0,carry:0,score:p.score,dir:p.dir,over:true});setTimeout(gover,900)}
 }
 function gover(){
   if(mode!=='gift')return;
-  const me=G.p.score,ot=G.o.score,nm=MP.on?MP.fname:'Willi';
+  const me=G.p.score,ot=G.o.score,nm='Willi';
   const rec=me>gbest;if(rec){gbest=me;try{localStorage.setItem('geschenke-best',gbest)}catch(e){}}
   const win=me>ot,tie=me===ot;
   showEnd(win?'🏆':tie?'🤝':'🎁',win?'Du hast gewonnen!':tie?'Unentschieden!':nm+' hat gewonnen!',
@@ -784,7 +785,8 @@ function gdraw(){
     g.restore();
     if(name){g.save();if(ghost)g.globalAlpha=.8;g.font='bold 14px "Baloo 2",sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText(name,f.x,GG-f.z-(kind==='santa'?96:70)-f.carry*17);g.restore()}
   };
-  if(!(G.o.stun>0&&Math.floor(G.t/5)%2))fig(G.o,MP.on?(MP.fchar||'deer'):'elf',true,MP.on?MP.fname:'Willi');
+  if(MP.on)for(const o of others())fig(o.gg,o.char,true,o.name);
+  else if(!(G.o.stun>0&&Math.floor(G.t/5)%2))fig(G.o,'elf',true,'Willi');
   if(!(G.p.stun>0&&Math.floor(G.t/5)%2))fig(G.p,gchar,false,'');
   if(G.p.pickT>0){g.fillStyle='#facc15';g.fillRect(G.p.x-15,GG+8,30*G.p.pickT/10,5)}
   for(const d of G.debris)present(d.x,d.y,14,d.c,d.rot);
@@ -794,7 +796,7 @@ function gdraw(){
   g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.roundRect(8,8,384,48,14);g.fill();
   g.font='bold 20px "Baloo 2",sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('🎁 Du: '+G.p.score,20,40);
   g.textAlign='center';g.fillStyle=G.left<600?'#fca5a5':'#fff';const sec=Math.ceil(G.left/60);g.fillText('⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),200,40);
-  g.textAlign='right';g.fillStyle='#ffd23f';g.fillText((MP.on?MP.fname:'Willi')+': '+G.o.score,380,40);
+  g.textAlign='right';g.fillStyle='#ffd23f';if(MP.on){g.fillText('Rekord: '+gbest,380,40);board(o=>o.gg.score)}else g.fillText('Willi: '+G.o.score,380,40);
   if(G.state==='count'){const n=Math.ceil(G.count);txt(n>0?String(n):'LOS!',200,300,110)}
   if(G.state==='run'&&GTIME-G.left<150){g.globalAlpha=Math.min(1,(150-(GTIME-G.left))/40);txt('Hol die Geschenke links!',200,250,26);g.globalAlpha=1}
 }
@@ -836,7 +838,7 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','start','sstart','gstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick'&&MP.on){mpSend({t:'ready'});if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}}}
+function screens(id){for(const s of ['menu','start','sstart','gstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
 function showEnd(m,t,x){$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
@@ -856,44 +858,62 @@ $('ggo').onclick=gbegin;
 $('mGift').onclick=()=>{setMode('gift');greset();screens('gstart')};
 $('again').onclick=()=>{
   if(!MP.on)return mode==='race'?begin():mode==='gift'?gbegin():sbegin();
-  $('mpPickTitle').textContent='Nochmal mit '+MP.fname+'!';screens('mpPick');
+  pickTitle();screens('mpPick');
 };
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{mpClose();setMode('menu');reset();screens('menu')};
 
-/* =================== ZU ZWEIT (übers Internet) =================== */
-const PREFIX='ellaspiele-v2-';
+/* =================== ZUSAMMEN SPIELEN (bis zu 4, übers Internet) =================== */
+// Wer zuerst das Geheimwort eintippt, wird "Gastgeberin" (host). Alle anderen verbinden sich mit ihr,
+// sie leitet die Nachrichten an alle weiter.
+const PREFIX='ellaspiele-v2-',MAXP=4;
+const PCOL=['#ff4fa3','#2f8cff','#ff8a1f','#8b5cf6'];
 const peerOpts=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return {debug:0};const [host,port]=q.split(':');return {host,port:+port||9000,path:'/',secure:false,debug:0}})();
 const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const gameOf=g=>g==='stack'||g==='gift'?g:'race';
+const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
+const cleanName=n=>String(n||'Freundin').slice(0,12);
+const charOf=c=>['santa','horse','deer'].includes(c)?c:'deer';
 function status(t){$('mpStatus').textContent=t}
 function myName(){return ($('myName').value.trim()||'Spielerin').slice(0,12)}
 try{$('myName').value=localStorage.getItem('spiele-name')||'';$('roomWord').value=localStorage.getItem('spiele-wort')||''}catch(e){}
-function mpSend(m){try{if(MP.conn&&MP.conn.open)MP.conn.send(JSON.stringify(m))}catch(e){}}
+MP.others={};MP.conns={};MP.me='h';
+const others=()=>Object.values(MP.others);
+function newOther(pid,name,col,char){return {pid,name,col,char,ready:false,
+  f:{d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0},h:0,hover:false,
+  gg:{x:120,tx:120,z:0,carry:0,score:0,dir:1,walk:0,over:false}}}
+function resetOthers(){for(const o of others()){const n=newOther(o.pid,o.name,o.col,o.char);MP.others[o.pid]=n}}
+function sendTo(c,m){try{if(c&&c.open)c.send(JSON.stringify(m))}catch(e){}}
+function mpSend(m,except){if(MP.host){for(const [pid,c] of Object.entries(MP.conns))if(pid!==except)sendTo(c,m)}else sendTo(MP.conn,m)}
 let retryT=null;
-function mpClose(){const was=MP.on,p=MP.peer,c=MP.conn;MP.on=false;MP.active=false;clearTimeout(retryT);MP.conn=MP.peer=null;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}rng=Math.random;return was}
+function mpClose(){
+  const was=MP.on,p=MP.peer,cs=[MP.conn,...Object.values(MP.conns)];
+  MP.on=false;MP.active=false;clearTimeout(retryT);MP.conn=MP.peer=null;MP.conns={};MP.others={};MP.me='h';MP.pending=MP.fpending=null;
+  for(const c of cs)try{c&&c.close()}catch(e){}
+  try{p&&p.destroy()}catch(e){}
+  rng=Math.random;return was}
 function showConnect(msg){$('mpConnect').hidden=false;status(msg||'')}
 $('mMulti').onclick=()=>{setMode('menu');showConnect('');screens('mp')};
-// Beide tippen dasselbe Geheimwort. Wer zuerst da ist, wartet; die Zweite verbindet sich automatisch.
 function connect(){
   const word=norm($('roomWord').value);
   if(word.length<3){status('Das Geheimwort braucht mindestens 3 Buchstaben oder Zahlen.');return}
-  if(typeof Peer==='undefined'){status('Zu zweit geht nur auf der richtigen Internetseite des Spiels.');return}
+  if(typeof Peer==='undefined'){status('Zusammen spielen geht nur auf der richtigen Internetseite des Spiels.');return}
   try{localStorage.setItem('spiele-name',$('myName').value.trim());localStorage.setItem('spiele-wort',$('roomWord').value.trim())}catch(e){}
   mpClose();document.activeElement&&document.activeElement.blur();
-  MP.word=word;MP.active=true;$('mpConnect').hidden=true;status('Suche deine Freundin…');
+  MP.word=word;MP.active=true;$('mpConnect').hidden=true;status('Suche die anderen…');
   tryHost();
 }
 function tryHost(){
   if(!MP.active)return;
-  const peer=new Peer(PREFIX+MP.word,peerOpts);MP.peer=peer;MP.host=true;
-  peer.on('open',()=>{if(MP.peer===peer&&!MP.on)status('Warte auf deine Freundin… Sie muss dasselbe Geheimwort eintippen.')});
-  peer.on('connection',c=>{if(MP.conn&&MP.conn.open){c.close();return}wire(c)});
+  const peer=new Peer(PREFIX+MP.word,peerOpts);MP.peer=peer;MP.host=true;MP.me='h';
+  peer.on('open',()=>{if(MP.peer===peer&&!MP.on)status('Warte auf die anderen… Alle müssen dasselbe Geheimwort eintippen.')});
+  peer.on('connection',c=>hostWire(c));
   peer.on('disconnected',()=>{if(MP.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
-  peer.on('error',e=>{if(MP.peer!==peer)return;if(e.type==='unavailable-id'){MP.peer=null;peer.destroy();tryJoin()}else fail(e)});
+  peer.on('error',e=>{if(MP.peer!==peer)return;if(e.type==='unavailable-id'){MP.peer=null;peer.destroy();tryJoin()}else if(e.type!=='peer-unavailable')fail(e)});
 }
 function tryJoin(){
   if(!MP.active)return;
   const peer=new Peer(peerOpts);MP.peer=peer;MP.host=false;
-  peer.on('open',()=>{if(MP.peer===peer)wire(peer.connect(PREFIX+MP.word,{reliable:true}))});
+  peer.on('open',()=>{if(MP.peer===peer)guestWire(peer.connect(PREFIX+MP.word,{reliable:true}))});
   peer.on('error',e=>{if(MP.peer!==peer)return;if(e.type==='peer-unavailable'){retry()}else fail(e)});
 }
 function retry(){if(!MP.active)return;const p=MP.peer;MP.peer=null;MP.conn=null;try{p&&p.destroy()}catch(e){}clearTimeout(retryT);retryT=setTimeout(tryHost,1000+Math.random()*1500)}
@@ -901,55 +921,127 @@ function fail(e){const w=MP.word;mpClose();MP.word=w;showConnect(netErr(e))}
 $('mpConnect').onclick=connect;
 $('roomWord').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 function netErr(e){return e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Keine Verbindung zum Internet-Vermittler. Versuch es gleich nochmal.':e.type==='browser-incompatible'?'Dieser Browser kann das leider nicht.':'Hoppla, das hat nicht geklappt. Versuch es nochmal.'}
-function lost(){if(!MP.on)return;mpClose();setMode('menu');reset();screens('mp');showConnect('Die Verbindung wurde beendet. Drück auf Verbinden, um es nochmal zu versuchen.')}
-// Herzschlag: jede Sekunde ein Lebenszeichen; 7 Sekunden Stille = Verbindung weg
+function backToConnect(msg){mpClose();setMode('menu');reset();screens('mp');showConnect(msg)}
+function lost(){if(!MP.on)return;backToConnect('Die Verbindung wurde beendet. Drück auf Verbinden, um es nochmal zu versuchen.')}
 addEventListener('pagehide',()=>mpClose());
-setInterval(()=>{if(!MP.on)return;mpSend({t:'ping'});if(Date.now()-MP.lastRx>7000)lost()},1000);
-function wire(c){
+// Herzschlag: jede Sekunde ein Lebenszeichen; 7 Sekunden Stille = weg
+setInterval(()=>{
+  if(!MP.on)return;mpSend({t:'ping'});
+  if(MP.host){for(const c of Object.values(MP.conns))if(Date.now()-(c._rx||0)>7000){dropGuest(c);try{c.close()}catch(e){}}}
+  else if(Date.now()-MP.lastRx>7000)lost();
+},1000);
+function parse(raw){try{const m=JSON.parse(raw);return m&&typeof m==='object'?m:null}catch(e){return null}}
+// Gastgeberin: eine neue Mitspielerin meldet sich
+function hostWire(c){
+  c._rx=Date.now();
+  c.on('data',raw=>{
+    const m=parse(raw);if(!m)return;c._rx=Date.now();
+    if(m.t==='hello'&&!c._pid){
+      if(others().length>=MAXP-1){sendTo(c,{t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},500);return}
+      const used=new Set(others().map(o=>o.col));let slot=1;while(used.has(PCOL[slot]))slot++;
+      const pid='p'+Math.random().toString(36).slice(2,8);
+      c._pid=pid;MP.conns[pid]=c;MP.others[pid]=newOther(pid,cleanName(m.name),PCOL[slot],charOf(m.char));
+      sendTo(c,{t:'welcome',pid});
+      if(!MP.on){MP.on=true;clearTimeout(retryT);screens('mpPick')}
+      roster();return}
+    if(!c._pid)return;
+    m.pid=c._pid;onMsg(m);
+    if(m.t==='s'||m.t==='h'||m.t==='g')mpSend(m,c._pid);
+  });
+  c.on('close',()=>dropGuest(c));
+  c.on('error',()=>dropGuest(c));
+}
+function dropGuest(c){
+  const pid=c._pid;if(!pid||!MP.conns[pid])return;
+  delete MP.conns[pid];delete MP.others[pid];
+  if(!others().length){lost();return}
+  roster();checkPending();
+  if(mode==='race'&&S.state==='over'||mode==='stack'&&T.state==='over'||mode==='gift'&&G.state==='over')mpEndText();
+}
+function roster(){
+  const list=[{pid:'h',name:myName(),col:PCOL[0],char:gchar},...others().map(o=>({pid:o.pid,name:o.name,col:o.col,char:o.char}))];
+  mpSend({t:'roster',list});pickTitle();
+}
+// Mitspielerin: Verbindung zur Gastgeberin
+function guestWire(c){
   MP.conn=c;
   const t=setTimeout(()=>{if(MP.conn===c&&!c.open)retry()},12000);
-  c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.fready=false;MP.pending=null;mpSend({t:'hello',name:myName(),shirt,char:gchar});
-    $('mpPickTitle').textContent='Verbunden!';screens('mpPick')});
-  MP.lastRx=Date.now();
-  c.on('data',raw=>{MP.lastRx=Date.now();let m;try{m=JSON.parse(raw)}catch(e){return}if(m&&typeof m==='object')onMsg(m)});
+  c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.lastRx=Date.now();
+    sendTo(c,{t:'hello',name:myName(),char:gchar});pickTitle();screens('mpPick')});
+  c.on('data',raw=>{MP.lastRx=Date.now();const m=parse(raw);if(m)onMsg(m)});
   c.on('close',()=>{if(MP.conn===c)lost()});
 }
-const gameOf=g=>g==='stack'||g==='gift'?g:'race';
-const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
 function onMsg(m){
-  if(m.t==='hello'){MP.fname=String(m.name||'Freundin').slice(0,12);MP.fshirt=/^#[0-9a-f]{6}$/i.test(m.shirt)&&m.shirt!==shirt?m.shirt:(shirt==='#2f8cff'?'#ff8a1f':'#2f8cff');
-    MP.fchar=['santa','horse','deer'].includes(m.char)?m.char:'deer';
-    if(!$('mpPick').hidden)$('mpPickTitle').textContent='Verbunden mit '+MP.fname+'!'}
+  const o=typeof m.pid==='string'?MP.others[m.pid]:null;
+  if(m.t==='welcome'&&!MP.host){MP.me=String(m.pid)}
+  else if(m.t==='roster'&&!MP.host&&Array.isArray(m.list)){
+    const keep=MP.others;MP.others={};
+    for(const p of m.list.slice(0,MAXP)){const pid=String(p.pid);if(pid===MP.me)continue;
+      MP.others[pid]=keep[pid]||newOther(pid,cleanName(p.name),PCOL.includes(p.col)?p.col:PCOL[1],charOf(p.char))}
+    pickTitle();if(!$('end').hidden)mpEndText()}
+  else if(m.t==='full'&&!MP.host){backToConnect('Das Spiel ist schon voll. Es können höchstens 4 zusammen spielen.')}
   else if(m.t==='start'&&!MP.host){mpStart(gameOf(m.game),num(m.seed,0,2**31))}
-  else if(m.t==='s'){const f=MP.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,5)}if(mode==='race'&&S.state==='over')mpEndText()}
-  else if(m.t==='h'){MP.fh=num(m.h,0,9999);MP.fover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
-  else if(m.t==='pick'&&MP.host){if(!$('mpPick').hidden||!$('end').hidden)hostStart(gameOf(m.game));else{MP.fpending=gameOf(m.game);mpSend({t:'busy'})}}
-  else if(m.t==='g'){const o=G.o;o.tx=num(m.x,0,400);o.z=num(m.z,0,200);o.carry=num(m.carry,0,MAXC);o.score=num(m.score,0,9999);o.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
-  else if(m.t==='ready'){MP.fready=true;if(MP.host&&MP.pending&&!$('mpPick').hidden)hostStart(MP.pending)}
-  else if(m.t==='busy'){$('mpPickTitle').textContent=MP.fname+' spielt noch. Gleich nochmal!'}
+  else if(m.t==='s'&&o){const f=o.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,8)}if(mode==='race'&&S.state==='over')mpEndText()}
+  else if(m.t==='h'&&o){o.h=num(m.h,0,9999);o.hover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
+  else if(m.t==='g'&&o){const q=o.gg;q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.carry=num(m.carry,0,MAXC);q.score=num(m.score,0,9999);q.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
+  else if(m.t==='pick'&&MP.host&&o){if(!$('mpPick').hidden||!$('end').hidden)hostStart(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
+  else if(m.t==='ready'&&MP.host&&o){o.ready=true;checkPending()}
+  else if(m.t==='busy'){$('mpPickTitle').textContent='Die anderen spielen noch. Gleich geht\'s los!'}
 }
+function pickTitle(){
+  const n=others().map(o=>o.name);
+  $('mpPickTitle').textContent=n.length?'Zusammen mit '+n.join(', ')+'!':'Verbunden!';
+  $('mpRoster').textContent=n.length+1<MAXP?`${n.length+1} von ${MAXP} dabei. Es können noch ${MAXP-1-n.length} mitmachen.`:`${MAXP} von ${MAXP} dabei. Das Spiel ist voll!`;
+}
+function onPickScreen(){
+  if(!MP.on)return;
+  if(!MP.host)mpSend({t:'ready'});
+  else if(MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}
+  else checkPending();
+}
+function checkPending(){if(MP.host&&MP.pending&&!$('mpPick').hidden)hostStart(MP.pending)}
 function mpStart(game,seed){
-  audio();setMode(game);
-  MP.f={d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0};MP.fh=0;MP.fover=false;MP.fready=false;MP.pending=null;MP.fpending=null;
+  audio();setMode(game);resetOthers();MP.pending=MP.fpending=null;
   rng=seeded(seed);
   if(game==='race'){reset();S.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='play'}
   screens(null);
 }
-function hostStart(game){if(!MP.fready){MP.pending=game;$('mpPickTitle').textContent=MP.fname+' spielt noch. Es geht gleich los!';return}const seed=Math.floor(Math.random()*2**31);mpSend({t:'start',game,seed});mpStart(game,seed)}
+function hostStart(game){
+  const wait=others().filter(o=>!o.ready);
+  if(wait.length){MP.pending=game;$('mpPickTitle').textContent=wait.map(o=>o.name).join(', ')+(wait.length>1?' spielen':' spielt')+' noch. Es geht gleich los!';return}
+  const seed=Math.floor(Math.random()*2**31);
+  for(const o of others())o.ready=false;
+  mpSend({t:'start',game,seed});mpStart(game,seed);
+}
 function pickGame(game){if(MP.host)hostStart(game);else{mpSend({t:'pick',game});$('mpPickTitle').textContent='Gleich geht\'s los…'}}
 $('pRace').onclick=()=>pickGame('race');
 $('pStack').onclick=()=>pickGame('stack');
 $('pGift').onclick=()=>pickGame('gift');
+// Ergebnis-Text für alle Mitspielerinnen
 function mpEndText(){
-  let t;
-  if(mode==='race'){const f=MP.f;t=f.fin?`${MP.fname}: Platz ${f.place}, ${f.coins} Münzen`:`${MP.fname} läuft noch…`;
-    $('endText').textContent=`Du: Platz ${S.place}, ${S.coins} Münzen · ${t}`}
-  else if(mode==='gift'){const me=G.p.score,ot=G.o.score;t=G.o.over?(me>ot?' · Du hast gewonnen! 🎉':me<ot?` · ${MP.fname} hat gewonnen!`:' · Unentschieden!'):' (läuft noch…)';
-    $('endTitle').textContent=G.o.over?(me>ot?'Du hast gewonnen!':me<ot?MP.fname+' hat gewonnen!':'Unentschieden!'):'Zeit um!';
-    $('medal').textContent=G.o.over?(me>ot?'🏆':me<ot?'🎁':'🤝'):'⏱';
-    $('endText').textContent=`Du: ${me} · ${MP.fname}: ${ot}${t}`}
-  else{const h=T.bales.length-1;t=MP.fover?(h>MP.fh?' · Du hast gewonnen! 🎉':h<MP.fh?` · ${MP.fname} hat gewonnen!`:' · Unentschieden!'):' (baut noch…)';
-    $('endText').textContent=`Du: ${h} · ${MP.fname}: ${MP.fh}${t}`}
+  const os=others();
+  if(mode==='race'){
+    const rows=[{n:'Du',done:true,p:S.place,c:S.coins},...os.map(o=>({n:o.name,done:o.f.fin,p:o.f.place,c:o.f.coins}))];
+    const done=rows.filter(r=>r.done).sort((a,b)=>a.p-b.p),run=rows.filter(r=>!r.done);
+    $('endText').textContent=done.map(r=>`${r.n}: Platz ${r.p} (${r.c} ★)`).join(' · ')+(run.length?' · '+run.map(r=>r.n).join(', ')+(run.length>1?' laufen':' läuft')+' noch…':'');
+    return}
+  const me=mode==='gift'?G.p.score:T.bales.length-1;
+  const rows=[{n:'Du',v:me,done:true},...os.map(o=>mode==='gift'?{n:o.name,v:o.gg.score,done:o.gg.over}:{n:o.name,v:o.h,done:o.hover})];
+  const all=rows.every(r=>r.done),best=Math.max(...rows.map(r=>r.v)),win=rows.filter(r=>r.v===best);
+  const sorted=[...rows].sort((a,b)=>b.v-a.v);
+  $('endText').textContent=sorted.map(r=>`${r.n}: ${r.v}${r.done?'':' …'}`).join(' · ');
+  if(all){
+    const iWin=win.length===1&&win[0].n==='Du';
+    $('endTitle').textContent=win.length>1?'Unentschieden!':iWin?'Du hast gewonnen!':win[0].n+' hat gewonnen!';
+    $('medal').textContent=win.length>1?'🤝':iWin?'🏆':mode==='gift'?'🎁':'🌾';
+  }else{$('endTitle').textContent=mode==='gift'?'Zeit um!':'Dein Turm steht!';$('medal').textContent='⏳';$('endText').textContent+=' (die anderen spielen noch)'}
+}
+// kleine Punkteliste oben rechts
+function board(vals){
+  const os=others();if(!os.length)return;
+  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(250,62,142,8+os.length*22,10);g.fill();
+  g.font='bold 15px "Baloo 2",sans-serif';g.textAlign='left';
+  os.forEach((o,i)=>{g.fillStyle=o.col;g.beginPath();g.arc(264,77+i*22,6,0,7);g.fill();g.fillStyle='#fff';g.fillText(o.name,276,82+i*22);g.textAlign='right';g.fillText(String(vals(o)),384,82+i*22);g.textAlign='left'});
 }
 
 let last=0;
@@ -957,9 +1049,9 @@ function loop(ts){
   const dt=Math.min(3,last?(ts-last)/16.67:1);last=ts;
   if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else{update(dt);draw()}
   if(MP.on&&++MP.tick%5===0){
-    if(mode==='race'&&S.state==='run')mpSend({t:'s',d:S.p.d,x:S.p.x,z:S.p.z,coins:S.coins,fin:false});
-    if(mode==='gift'&&G.state==='run')mpSend({t:'g',x:G.p.x,z:G.p.z,carry:G.p.carry,score:G.p.score,dir:G.p.dir,over:false});
-    if(mode==='stack'&&(T.state==='play'||T.state==='miss'))mpSend({t:'h',h:T.bales.length-1,over:false});
+    if(mode==='race'&&S.state==='run')mpSend({t:'s',pid:MP.me,d:S.p.d,x:S.p.x,z:S.p.z,coins:S.coins,fin:false});
+    if(mode==='gift'&&G.state==='run')mpSend({t:'g',pid:MP.me,x:G.p.x,z:G.p.z,carry:G.p.carry,score:G.p.score,dir:G.p.dir,over:false});
+    if(mode==='stack'&&(T.state==='play'||T.state==='miss'))mpSend({t:'h',pid:MP.me,h:T.bales.length-1,over:false});
   }
   requestAnimationFrame(loop);
 }
