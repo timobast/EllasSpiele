@@ -6,6 +6,7 @@ Zwei Browser-Spiele, zusammen mit Claude programmiert:
 - **Heuballen-Turm**: Lass schwebende Heuballen im richtigen Moment fallen und bau einen Turm, so hoch du kannst.
 - **Geschenke-Lauf**: Hol links die Geschenke unterm Weihnachtsbaum und trag sie rechts zum Haus. Spring über Schneebälle und weich Eiszapfen aus. Wer nach 3 Minuten mehr Geschenke hat, gewinnt (allein gegen Wichtel Willi).
 - **Schlittenrennen**: Saus gegen Willi und Fuchs den Berg hinunter, lenk um die Tannen, flieg über Schanzen und hol dir mit Zuckerstangen Turbo.
+- **Pinguin-Rutschpartie**: Auf einer schmelzenden Eisscholle schubst man die anderen Pinguine ins Wasser. Der letzte Pinguin auf der Scholle gewinnt. Steuerung mit Pfeiltasten oder Finger-Joystick, Schubsen mit Leertaste oder Knopf.
 - **Zusammen spielen (bis zu 6)**: Alle denken sich ein gemeinsames Geheimwort aus (z. B. `EINHORN7`), tippen es ein und drücken „Verbinden“. Wer zuerst da ist, wird Gastgeberin, und alle anderen werden automatisch mit ihr verbunden. Mit „Neues Spiel erstellen“ denkt sich das Spiel ein Geheimwort aus, und über „Per WhatsApp einladen“ oder „Link kopieren“ verschickt man einen Link (`…/?raum=WORT`), der direkt ins Spiel führt. Bevor ein Spiel startet, drücken alle auf „Ich bin bereit!“. Erst dann beginnt bei allen gleichzeitig der Countdown. Das klappt übers Internet, auch an verschiedenen Orten.
 
 ## Spielen

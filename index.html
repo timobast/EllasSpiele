@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ellas Spiele</title>
-<meta name="claude:search" content="Vier bunte Kinderspiele im Browser. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Beim Schlittenrennen saust man den Berg hinunter, vorbei an Tannen und über Schanzen. Mit bis zu vier Leuten übers Internet spielbar.">
+<meta name="claude:search" content="Fünf bunte Kinderspiele im Browser. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Beim Schlittenrennen saust man den Berg hinunter, vorbei an Tannen und über Schanzen. Bei der Pinguin-Rutschpartie schubst man sich auf einer schmelzenden Eisscholle ins Wasser. Mit bis zu sechs Leuten übers Internet spielbar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ button.ghost{background:transparent;color:#fff;box-shadow:none;text-decoration:u
 .pad button{font-size:28px;min-height:64px}
 #pad2{grid-template-columns:minmax(0,1fr)}
 #pad4{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pad5{grid-template-columns:minmax(0,1fr)}
 .field{display:flex;gap:8px;width:100%;max-width:300px}
 input{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:14px;padding:8px 12px;min-height:48px;width:100%;text-align:center;text-transform:uppercase}
 input:focus-visible{outline:3px solid var(--acc)}
@@ -78,7 +79,7 @@ input:focus-visible{outline:3px solid var(--acc)}
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.1 · 15.12.2026, 19:05 Uhr</p>
+    <p class="ver">Version 2.2 · 15.12.2026, 19:24 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -86,6 +87,7 @@ input:focus-visible{outline:3px solid var(--acc)}
       <button id="mRace"><span>🏃‍♀️</span><div>Wettrennen<small>Renn, sammle und weich aus</small></div></button>
       <button id="mStack"><span>🌾</span><div>Heuballen-Turm<small>Stapel so hoch du kannst</small></div></button>
       <button id="mGift"><span>🎁</span><div>Geschenke-Lauf<small>Trag die Geschenke zum Haus</small></div></button>
+      <button id="mPeng"><span>🐧</span><div>Pinguin-Rutschpartie<small>Schubs die anderen ins Wasser</small></div></button>
       <button id="mSled"><span>🛷</span><div>Schlittenrennen<small>Den Berg hinunter, vorbei an Tannen</small></div></button>
     </div>
     <button class="ghost" data-menu>Zurück</button>
@@ -126,6 +128,15 @@ input:focus-visible{outline:3px solid var(--acc)}
     <button id="lgo">Los geht's!</button>
     <button class="ghost" data-solo>Andere Spiele</button>
   </div>
+  <div class="screen" id="qstart" hidden>
+    <div class="big">🐧</div>
+    <h2>Pinguin-Rutschpartie</h2>
+    <p>Die Eisscholle schmilzt! Rutsch herum und schubs Frosti, Flocke und Pieps ins Wasser. Der letzte Pinguin auf der Scholle gewinnt.</p>
+    <p><b>Farbe deines Schals:</b></p>
+    <div class="pick" id="qpick"></div>
+    <button id="qgo">Los geht's!</button>
+    <button class="ghost" data-solo>Andere Spiele</button>
+  </div>
   <div class="screen" id="mp" hidden>
     <h2>Zusammen spielen</h2>
     <p><b>Dein Name:</b></p>
@@ -150,6 +161,7 @@ input:focus-visible{outline:3px solid var(--acc)}
     <div class="games">
       <button id="pRace"><span>🏃‍♀️</span><div>Wettrennen<small>Wer ist zuerst im Ziel?</small></div></button>
       <button id="pStack"><span>🌾</span><div>Heuballen-Turm<small>Wer baut höher?</small></div></button>
+      <button id="pPeng"><span>🐧</span><div>Pinguin-Rutschpartie<small>Wer bleibt als Letzte auf dem Eis?</small></div></button>
       <button id="pSled"><span>🛷</span><div>Schlittenrennen<small>Wer ist zuerst unten?</small></div></button>
       <button id="pGift"><span>🎁</span><div>Geschenke-Lauf<small>Wer trägt mehr Geschenke?</small></div></button>
     </div>
@@ -185,6 +197,9 @@ input:focus-visible{outline:3px solid var(--acc)}
 <div class="pad" id="pad4" hidden>
   <button id="sl" aria-label="Nach links lenken">◀</button>
   <button id="sr" aria-label="Nach rechts lenken">▶</button>
+</div>
+<div class="pad" id="pad5" hidden>
+  <button id="qd">💨 Schubsen</button>
 </div>
 <div class="pad" id="pad2" hidden>
   <button id="bd">⬇ Fallen lassen</button>
@@ -705,7 +720,7 @@ try{gbest=+localStorage.getItem('geschenke-best')||0}catch(e){}
 const gpick=$('gpick');
 gpick.innerHTML=CHARS.map((c,i)=>`<button data-k="${c.k}" class="${c.k==='santa'?'on':''}">${c.n}</button>`).join('');
 gpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;gchar=b.dataset.k;[...gpick.children].forEach(x=>x.classList.toggle('on',x===b));};
-const held={l:false,r:false};
+const held={l:false,r:false,u:false,d:false};
 let G;
 function greset(){
   G={state:'wait',t:0,count:3.5,left:GTIME,
@@ -1000,12 +1015,158 @@ function ldraw(){
   if(L.state==='run'&&L.t<200){g.globalAlpha=Math.max(0,1-L.t/200);txt('Lenke mit ← →',200,330,30);g.globalAlpha=1}
 }
 
+/* =================== SPIEL 5: PINGUIN-RUTSCHPARTIE =================== */
+const PCX=200,PCY=345,PR=16;
+let pwins=0;try{pwins=+localStorage.getItem('pinguin-siege')||0}catch(e){}
+const joy={on:false,id:null,sx:0,sy:0,dx:0,dy:0};
+let Q;
+function qR(){const s=Q.el/60;return Math.max(34,165-Math.min(105,s*1.5)-Math.max(0,s-75)*1.2)}
+function newPeng(id,name,col,i,n,cpu){const a=i/n*Math.PI*2-Math.PI/2;return {id,name,col,cpu,x:PCX+Math.cos(a)*95,y:PCY+Math.sin(a)*95,vx:0,vy:0,face:a+Math.PI,dash:0,cd:0,out:false,fall:0,place:0}}
+function qreset(){
+  Q={state:'wait',count:3.5,t:0,el:0,local:[],fx:[],place:0,ended:false};
+  if(MP.on){
+    const ids=[...new Set(['h',MP.me,...others().map(o=>o.pid)])].sort(),n=ids.length;
+    Q.me=newPeng(MP.me,'Du',shirt,ids.indexOf(MP.me),n,false);
+    for(const o of others()){const p=newPeng(o.pid,o.name,o.col,ids.indexOf(o.pid),n,false);Object.assign(o.pg,{x:p.x,y:p.y,tx:p.x,ty:p.y,vx:0,vy:0,face:p.face,dash:false,out:false,place:0,fall:0})}
+    Q.local=[Q.me];
+  }else{
+    Q.me=newPeng('me','Du',shirt,0,4,false);
+    Q.local=[Q.me,newPeng('c1','Frosti','#0ea5e9',1,4,true),newPeng('c2','Flocke','#a855f7',2,4,true),newPeng('c3','Pieps','#f59e0b',3,4,true)];
+  }
+}
+qreset();
+function qdash(){
+  const m=Q.me;if(mode!=='peng'||Q.state!=='run'||m.out||m.cd>0)return;
+  const d=inputDir();const a=d?Math.atan2(d[1],d[0]):m.face;
+  m.vx+=Math.cos(a)*5.5;m.vy+=Math.sin(a)*5.5;m.dash=14;m.cd=80;m.face=a;snd(520,.12,'triangle');buzz(15);
+}
+function inputDir(){
+  let ax=(held.r?1:0)-(held.l?1:0),ay=(held.d?1:0)-(held.u?1:0);
+  if(joy.on){const l=Math.hypot(joy.dx,joy.dy);if(l>8){ax=joy.dx/Math.max(l,45);ay=joy.dy/Math.max(l,45)}}
+  const l=Math.hypot(ax,ay);if(l<.1)return null;if(l>1){ax/=l;ay/=l}return [ax,ay];
+}
+function cpuThink(c,R,dt){
+  const dc=Math.hypot(c.x-PCX,c.y-PCY);let tx,ty;
+  if(dc>R-50){tx=PCX;ty=PCY}
+  else if(Q.el<180){tx=PCX;ty=PCY} // am Anfang erst mal zur Mitte watscheln
+  else{
+    // Ziel zufällig wählen und ab und zu wechseln
+    if(!c.tgt||c.tgt.out||c.tgt===c||(c.tgtT=(c.tgtT||0)-dt)<0){const cand=Q.local.filter(p=>p!==c&&!p.out);c.tgt=cand[Math.floor(Math.random()*cand.length)];c.tgtT=180+Math.random()*180}
+    const best=c.tgt;if(!best)return;const bd=Math.hypot(best.x-c.x,best.y-c.y);tx=best.x+best.vx*8;ty=best.y+best.vy*8;
+    if(Q.el>180&&bd<70&&c.cd<=0&&Math.random()<.008*dt){const a=Math.atan2(ty-c.y,tx-c.x);c.vx+=Math.cos(a)*4.5;c.vy+=Math.sin(a)*4.5;c.dash=12;c.cd=150;c.face=a}}
+  const a=Math.atan2(ty-c.y,tx-c.x)+Math.sin(Q.t*.02+c.x)*.5;const acc=dc>R-50?.18:Q.el<180?.05:.09;c.vx+=Math.cos(a)*acc*dt;c.vy+=Math.sin(a)*acc*dt;c.face=Math.atan2(c.vy,c.vx);
+}
+// Zusammenstoß: a und b prallen voneinander ab (glatt wie Eis, extra federnd)
+function bump(a,b,moveB){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*PR||d<.01)return;
+  const nx=dx/d,ny=dy/d,va=a.vx*nx+a.vy*ny,vb=b.vx*nx+b.vy*ny,e=1.1;
+  if(va-vb>0){
+    const an=(va+vb)/2-e*(va-vb)/2,bn=(va+vb)/2+e*(va-vb)/2;
+    a.vx+=(an-va)*nx;a.vy+=(an-va)*ny;if(moveB){b.vx+=(bn-vb)*nx;b.vy+=(bn-vb)*ny}
+    if(a===Q.me||b===Q.me){snd(260,.08,'square',.05);buzz(20)}
+    Q.fx.push({t:'hit',x:(a.x+b.x)/2,y:(a.y+b.y)/2,life:14});
+  }
+  const ov=2*PR-d;if(moveB){a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2}else{a.x-=nx*ov;a.y-=ny*ov}
+}
+function aliveCount(){return Q.local.filter(p=>!p.out).length+(MP.on?others().filter(o=>!o.pg.out).length:0)}
+function qupdate(dt){
+  Q.t+=dt;
+  for(const s of snow){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=Math.random()*W}}
+  if(Q.state==='count'){const b=Math.ceil(Q.count);Q.count-=dt/60;if(Math.ceil(Q.count)!==b&&Q.count>0)snd(440,.15);if(Q.count<=0){Q.state='run';snd(880,.3);buzz(25)}return}
+  if(Q.state!=='run'&&Q.state!=='done')return;
+  Q.el+=dt;const R=qR(),m=Q.me;
+  if(!m.out&&Q.state==='run'){const d=inputDir();if(d){m.vx+=d[0]*.2*dt;m.vy+=d[1]*.2*dt;m.face=Math.atan2(d[1],d[0])}}
+  for(const c of Q.local)if(c.cpu&&!c.out)cpuThink(c,R,dt);
+  for(const p of Q.local){
+    if(p.out){p.fall+=dt;continue}
+    const fr=Math.pow(.972,dt);p.vx*=fr;p.vy*=fr;
+    const sp=Math.hypot(p.vx,p.vy),mx=p.dash>0?8.5:3.6;if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.dash-=dt;p.cd-=dt;
+  }
+  // Zusammenstöße
+  for(let i=0;i<Q.local.length;i++)for(let j=i+1;j<Q.local.length;j++){const a=Q.local[i],b=Q.local[j];if(!a.out&&!b.out)bump(a,b,true)}
+  if(MP.on)for(const o of others()){const q=o.pg;q.tx+=q.vx*dt;q.ty+=q.vy*dt;q.x+=(q.tx-q.x)*.35*dt;q.y+=(q.ty-q.y)*.35*dt;if(q.out)q.fall+=dt;else if(!m.out)bump(m,q,false)}
+  // ins Wasser geplumpst?
+  for(const p of Q.local){
+    if(!p.out&&Math.hypot(p.x-PCX,p.y-PCY)>R+5){
+      p.place=aliveCount();p.out=true;p.fall=0;
+      for(let k=0;k<3;k++)Q.fx.push({t:'ring',x:p.x,y:p.y,life:40+k*12,r:4+k*6});
+      Q.fx.push({t:'txt',x:p.x,y:p.y-30,txt:'Platsch!',life:50});snd(180,.35,'sawtooth',.08);
+      if(p===m){buzz([50,40,80]);if(MP.on)qsend()}
+    }
+  }
+  for(const f of Q.fx)f.life-=dt;Q.fx=Q.fx.filter(f=>f.life>0);
+  // Ende: höchstens noch einer auf der Scholle (allein: sobald du raus bist)
+  if(Q.state==='run'&&(aliveCount()<=1||(!MP.on&&m.out))){
+    Q.state='done';if(!m.out)m.place=1;Q.place=m.place;
+    if(MP.on)qsend();
+    if(m.place===1){snd(660,.15);setTimeout(()=>snd(880,.15),150);setTimeout(()=>snd(1320,.3),300);buzz([30,60,30,60,60])}
+    setTimeout(qover,1500);
+  }
+}
+function qsend(){const m=Q.me;mpSend({t:'q',pid:MP.me,x:m.x,y:m.y,vx:m.vx,vy:m.vy,f:m.face,d:m.dash>0,out:m.out,place:m.place})}
+function qover(){
+  if(mode!=='peng')return;
+  const pl=Q.me.place;if(pl===1){pwins++;try{localStorage.setItem('pinguin-siege',pwins)}catch(e){}}
+  const total=MP.on?others().length+1:4;
+  showEnd(pl===1?'🏆':pl===2?'🥈':pl===3?'🥉':'💦',pl===1?'Du bist die letzte Pinguin auf der Scholle!':`Platsch! Platz ${pl} von ${total}`,
+    `Siege insgesamt: ${pwins}`+(!MP.on&&pl>1?' · Noch auf dem Eis: '+Q.local.filter(p=>!p.out).map(p=>p.name).join(', '):''));
+  Q.state='over';if(MP.on)mpEndText();
+}
+function penguin(x,y,face,col,name,fall,dash){
+  const s=fall?Math.max(0,1-fall/35):1;if(s<=0)return;
+  g.save();g.translate(x,y);g.globalAlpha=s;g.scale(s,s);
+  if(dash){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;for(const o of [-8,0,8]){g.beginPath();g.moveTo(-Math.cos(face)*20+(-Math.sin(face))*o,-Math.sin(face)*20+Math.cos(face)*o);g.lineTo(-Math.cos(face)*36+(-Math.sin(face))*o,-Math.sin(face)*36+Math.cos(face)*o);g.stroke()}}
+  g.fillStyle='rgba(15,23,42,.18)';g.beginPath();g.ellipse(3,5,PR+1,PR-3,0,0,7);g.fill();
+  g.rotate(face);
+  g.fillStyle='#f97316';g.beginPath();g.ellipse(-12,-8,5,4,0,0,7);g.ellipse(-12,8,5,4,0,0,7);g.fill();
+  g.fillStyle='#111827';g.beginPath();g.ellipse(0,0,PR,PR-3,0,0,7);g.fill();
+  g.beginPath();g.ellipse(-2,-PR+3,5,9,.4,0,7);g.ellipse(-2,PR-3,5,9,-.4,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.ellipse(4,0,10,9,0,0,7);g.fill();
+  g.fillStyle=col;g.fillRect(-4,-11,5,22);
+  g.fillStyle='#111827';g.beginPath();g.arc(9,0,7,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(11,-3,2.2,0,7);g.arc(11,3,2.2,0,7);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(12,-3,1.1,0,7);g.arc(12,3,1.1,0,7);g.fill();
+  g.fillStyle='#f59e0b';g.beginPath();g.moveTo(15,-3);g.lineTo(22,0);g.lineTo(15,3);g.fill();
+  g.restore();g.globalAlpha=1;
+  if(name&&!fall){g.font='bold 13px "Baloo 2",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(15,23,42,.6)';g.strokeText(name,x,y-PR-8);g.fillStyle='#fff';g.fillText(name,x,y-PR-8)}
+}
+function qdraw(){
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0c4a6e');gr.addColorStop(1,'#075985');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(186,230,253,.25)';g.lineWidth=2;
+  for(let i=0;i<14;i++){const y=(i*53+Q.t*.3)%H,x=(i*97)%W;g.beginPath();g.arc(x,y,14,Math.PI*1.1,Math.PI*1.9);g.stroke()}
+  const R=qR();
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(PCX,PCY,R+8+Math.sin(Q.t*.08)*2,0,7);g.fill();
+  g.fillStyle='#bae6fd';g.beginPath();g.arc(PCX,PCY+6,R,0,7);g.fill();
+  g.fillStyle='#f0f9ff';g.beginPath();g.arc(PCX,PCY,R,0,7);g.fill();
+  g.strokeStyle='rgba(125,211,252,.6)';g.lineWidth=2;g.beginPath();
+  for(let i=0;i<6;i++){const a=i*1.05+.3;g.moveTo(PCX+Math.cos(a)*R*.25,PCY+Math.sin(a)*R*.25);g.lineTo(PCX+Math.cos(a+.2)*R*.6,PCY+Math.sin(a+.2)*R*.6);g.lineTo(PCX+Math.cos(a)*R*.9,PCY+Math.sin(a)*R*.9)}g.stroke();
+  for(const f of Q.fx)if(f.t==='ring'){g.strokeStyle=`rgba(255,255,255,${f.life/60})`;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.r+(60-f.life)*.6,0,7);g.stroke()}
+  if(MP.on)for(const o of others()){const q=o.pg;penguin(q.x,q.y,q.face,o.col,o.name,q.out?q.fall||1:0,q.dash)}
+  for(const p of Q.local)if(p!==Q.me)penguin(p.x,p.y,p.face,p.col,p.name,p.out?p.fall||1:0,p.dash>0);
+  penguin(Q.me.x,Q.me.y,Q.me.face,Q.me.col,'Du',Q.me.out?Q.me.fall||1:0,Q.me.dash>0);
+  for(const f of Q.fx){if(f.t==='hit'){g.fillStyle=`rgba(255,255,255,${f.life/14})`;g.beginPath();g.arc(f.x,f.y,8+(14-f.life),0,7);g.fill()}else if(f.t==='txt'){g.globalAlpha=Math.min(1,f.life/20);txt(f.txt,f.x,f.y-(50-f.life)*.5,22,'#e0f2fe');g.globalAlpha=1}}
+  g.fillStyle='#fff';for(const s of snow){g.globalAlpha=.7;g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}g.globalAlpha=1;
+  if(joy.on){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;g.beginPath();g.arc(joy.sx,joy.sy,45,0,7);g.stroke();const l=Math.hypot(joy.dx,joy.dy),k=l>45?45/l:1;g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(joy.sx+joy.dx*k,joy.sy+joy.dy*k,18,0,7);g.fill()}
+  // HUD
+  g.fillStyle='rgba(15,23,42,.5)';g.beginPath();g.roundRect(8,8,384,48,14);g.fill();
+  g.font='bold 19px "Baloo 2",sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('🐧 Noch dabei: '+aliveCount(),20,40);
+  g.textAlign='right';g.fillStyle='#ffd23f';g.fillText('Siege: '+pwins,380,40);
+  if(Q.me.cd>0&&!Q.me.out&&Q.state==='run'){g.fillStyle='rgba(255,255,255,.3)';g.fillRect(150,62,100,6);g.fillStyle='#fde047';g.fillRect(150,62,100*(1-Q.me.cd/80),6)}
+  if(Q.state==='count'){const n=Math.ceil(Q.count);txt(n>0?String(n):'LOS!',200,300,110)}
+  if(Q.state==='run'&&Q.el<180){g.globalAlpha=Math.max(0,1-Q.el/180);txt('Schubs die anderen ins Wasser!',200,130,24);g.globalAlpha=1}
+  if(Q.me.out&&Q.state==='run'&&MP.on)txt('Platsch! Du schaust jetzt zu…',200,110,22,'#e0f2fe');
+}
+
 /* =================== Steuerung + Menü =================== */
 addEventListener('keydown',e=>{
   if(mode==='race'){
     if(e.key==='ArrowLeft'||e.key==='a'){move(-1);e.preventDefault()}
     else if(e.key==='ArrowRight'||e.key==='d'){move(1);e.preventDefault()}
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){jump();e.preventDefault()}
+  }else if(mode==='peng'){
+    const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'}[e.key];
+    if(k){held[k]=true;e.preventDefault()}else if(e.key===' '){qdash();e.preventDefault()}
   }else if(mode==='sled'){
     if(e.key==='ArrowLeft'||e.key==='a'){held.l=true;e.preventDefault()}
     else if(e.key==='ArrowRight'||e.key==='d'){held.r=true;e.preventDefault()}
@@ -1017,12 +1178,18 @@ addEventListener('keydown',e=>{
     if($('sstart').hidden&&$('end').hidden){drop();e.preventDefault()}
   }
 });
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.l=false;if(e.key==='ArrowRight'||e.key==='d')held.r=false});
-addEventListener('blur',()=>{held.l=held.r=false});
+addEventListener('keyup',e=>{const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'}[e.key];if(k)held[k]=false});
+addEventListener('blur',()=>{held.l=held.r=held.u=held.d=false;joy.on=false});
 for(const [id,k] of [['gl','l'],['gr','r'],['sl','l'],['sr','r']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=false});}
 $('gj').addEventListener('pointerdown',e=>{e.preventDefault();gjump()});
+$('qd').addEventListener('pointerdown',e=>{e.preventDefault();qdash()});
+// Pinguin: Finger aufs Spielfeld legen und schieben = Joystick
+const cpos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+cv.addEventListener('pointerdown',e=>{if(mode!=='peng')return;const [x,y]=cpos(e);if(joy.on){qdash();return}Object.assign(joy,{on:true,id:e.pointerId,sx:x,sy:y,dx:0,dy:0});try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(mode!=='peng'||!joy.on||e.pointerId!==joy.id)return;const [x,y]=cpos(e);joy.dx=x-joy.sx;joy.dy=y-joy.sy});
+for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(e.pointerId===joy.id)joy.on=false});
 // sofort beim Antippen reagieren (nicht erst beim Loslassen)
 for(const [id,fn] of [['bl',()=>move(-1)],['br',()=>move(1)],['bj',()=>jump()],['bd',()=>drop()]])
   $(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
@@ -1040,17 +1207,18 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','mp','mpPick','mpReady','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
+function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','qstart','mp','mpPick','mpReady','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
 function showEnd(m,t,x){$('endBack').textContent=MP.on?'Verbindung beenden':'Andere Spiele';$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
-  $('pad').hidden=m!=='race';$('pad2').hidden=m!=='stack';$('pad3').hidden=m!=='gift';$('pad4').hidden=m!=='sled';held.l=held.r=false;
-  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':m==='gift'?'Trag die Geschenke zum Haus!':m==='sled'?'Saus den Berg hinunter!':'Such dir ein Spiel aus!';
-  $('keys').textContent=m==='race'?'Tastatur: ← → zum Ausweichen, Leertaste oder ↑ zum Springen. Auf dem Handy: wischen oder Knöpfe drücken.':m==='stack'?'Tippe ins Spiel, drück den Knopf oder die Leertaste, um den Heuballen fallen zu lassen.':m==='gift'?'Tastatur: ← → gedrückt halten zum Laufen, Leertaste oder ↑ zum Springen. Auf dem Handy: Knöpfe gedrückt halten.':m==='sled'?'Tastatur: ← → gedrückt halten zum Lenken. Auf dem Handy: Knöpfe gedrückt halten oder links/rechts ins Bild tippen.':'';
+  $('pad').hidden=m!=='race';$('pad2').hidden=m!=='stack';$('pad3').hidden=m!=='gift';$('pad4').hidden=m!=='sled';$('pad5').hidden=m!=='peng';joy.on=false;held.u=held.d=false;held.l=held.r=false;
+  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':m==='gift'?'Trag die Geschenke zum Haus!':m==='sled'?'Saus den Berg hinunter!':m==='peng'?'Schubs die anderen ins Wasser!':'Such dir ein Spiel aus!';
+  $('keys').textContent=m==='race'?'Tastatur: ← → zum Ausweichen, Leertaste oder ↑ zum Springen. Auf dem Handy: wischen oder Knöpfe drücken.':m==='stack'?'Tippe ins Spiel, drück den Knopf oder die Leertaste, um den Heuballen fallen zu lassen.':m==='gift'?'Tastatur: ← → gedrückt halten zum Laufen, Leertaste oder ↑ zum Springen. Auf dem Handy: Knöpfe gedrückt halten.':m==='sled'?'Tastatur: ← → gedrückt halten zum Lenken. Auf dem Handy: Knöpfe gedrückt halten oder links/rechts ins Bild tippen.':m==='peng'?'Tastatur: Pfeiltasten zum Rutschen, Leertaste zum Schubsen. Auf dem Handy: Finger aufs Spielfeld legen und schieben, Knopf zum Schubsen.':'';
 }
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function begin(){audio();reset();S.state='count';screens(null)}
 function sbegin(){audio();sreset();T.state='count';screens(null)}
+function qbegin(){audio();rng=Math.random;qreset();Q.state='count';screens(null)}
 function lbegin(){audio();rng=Math.random;lreset();L.state='count';screens(null)}
 function gbegin(){audio();rng=Math.random;greset();G.state='count';screens(null)}
 $('mRace').onclick=()=>{setMode('race');reset();screens('start')};
@@ -1059,14 +1227,21 @@ $('go').onclick=begin;
 $('sgo').onclick=sbegin;
 $('ggo').onclick=gbegin;
 $('lgo').onclick=lbegin;
+$('qgo').onclick=qbegin;
+$('mPeng').onclick=()=>{setMode('peng');qreset();screens('qstart')};
+const qpick=$('qpick');
+qpick.innerHTML=SHIRTS.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
+const markQ=()=>{for(const el of [pick,lpick,qpick])[...el.children].forEach((x,i)=>x.classList.toggle('on',SHIRTS[i].c===shirt))};
+qpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;shirt=SHIRTS[b.dataset.i].c;markQ()};
 $('mSled').onclick=()=>{setMode('sled');lreset();screens('lstart')};
 const lpick=$('lpick');
 lpick.innerHTML=SHIRTS.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
 const markL=()=>[...lpick.children].forEach((x,i)=>x.classList.toggle('on',SHIRTS[i].c===shirt));markL();
 lpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;shirt=SHIRTS[b.dataset.i].c;markL();[...pick.children].forEach((x,i)=>x.classList.toggle('on',SHIRTS[i].c===shirt))};
+markQ();lpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;shirt=SHIRTS[b.dataset.i].c;markQ()};
 $('mGift').onclick=()=>{setMode('gift');greset();screens('gstart')};
 $('again').onclick=()=>{
-  if(!MP.on)return mode==='race'?begin():mode==='gift'?gbegin():mode==='sled'?lbegin():sbegin();
+  if(!MP.on)return mode==='race'?begin():mode==='gift'?gbegin():mode==='sled'?lbegin():mode==='peng'?qbegin():sbegin();
   pickTitle();screens('mpPick');
 };
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{const solo=!MP.on&&b.closest('#end');mpClose();setMode('menu');reset();screens(solo?'solo':'menu')};
@@ -1085,7 +1260,7 @@ const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.googl
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const peerOpts=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return {debug:0,config:ICE};const [host,port]=q.split(':');return {host,port:+port||9000,path:'/',secure:false,debug:0,config:ICE}})();
 const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
-const gameOf=g=>g==='stack'||g==='gift'||g==='sled'?g:'race';
+const gameOf=g=>g==='stack'||g==='gift'||g==='sled'||g==='peng'?g:'race';
 const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
 const cleanName=n=>String(n||'Freundin').slice(0,12);
 const charOf=c=>['santa','horse','deer'].includes(c)?c:'deer';
@@ -1097,7 +1272,8 @@ const others=()=>Object.values(MP.others);
 function newOther(pid,name,col,char){return {pid,name,col,char,ready:false,
   f:{d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0},h:0,hover:false,
   gg:{x:120,tx:120,z:0,carry:0,score:0,dir:1,walk:0,over:false},
-  sl:{d:0,td:0,x:200,tx:200,z:0,coins:0,fin:false,place:0}}}
+  sl:{d:0,td:0,x:200,tx:200,z:0,coins:0,fin:false,place:0},
+  pg:{x:200,y:345,tx:200,ty:345,vx:0,vy:0,face:0,dash:false,out:false,place:0,fall:0}}}
 function resetOthers(){for(const o of others()){const n=newOther(o.pid,o.name,o.col,o.char);MP.others[o.pid]=n}}
 function sendTo(c,m){try{if(c&&c.open)c.send(JSON.stringify(m))}catch(e){}}
 function mpSend(m,except){if(MP.host){for(const [pid,c] of Object.entries(MP.conns))if(pid!==except)sendTo(c,m)}else sendTo(MP.conn,m)}
@@ -1196,7 +1372,7 @@ function hostWire(c){
       roster();return}
     if(!c._pid)return;
     m.pid=c._pid;onMsg(m);
-    if(m.t==='s'||m.t==='h'||m.t==='g'||m.t==='l')mpSend(m,c._pid);
+    if(m.t==='s'||m.t==='h'||m.t==='g'||m.t==='l'||m.t==='q')mpSend(m,c._pid);
   });
   c.on('close',()=>dropGuest(c));
   c.on('error',()=>dropGuest(c));
@@ -1237,6 +1413,7 @@ function onMsg(m){
   else if(m.t==='start'&&!MP.host){mpStart(gameOf(m.game),num(m.seed,0,2**31))}
   else if(m.t==='s'&&o){const f=o.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,10)}if(mode==='race'&&S.state==='over')mpEndText()}
   else if(m.t==='l'&&o){const q=o.sl;q.td=num(m.d,-100,SLRACE+5000);q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.coins=num(m.coins,0,9999);if(m.fin){q.fin=true;q.place=num(m.place,1,10)}if(mode==='sled'&&L.state==='over')mpEndText()}
+  else if(m.t==='q'&&o){const q=o.pg;q.tx=num(m.x,-100,500);q.ty=num(m.y,-100,800);q.vx=num(m.vx,-15,15);q.vy=num(m.vy,-15,15);q.face=num(m.f,-10,10);q.dash=!!m.d;if(m.out&&!q.out){q.out=true;q.fall=0;q.x=q.tx;q.y=q.ty;q.place=num(m.place,1,10)}if(mode==='peng'&&Q.state==='over')mpEndText()}
   else if(m.t==='h'&&o){o.h=num(m.h,0,9999);o.hover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
   else if(m.t==='g'&&o){const q=o.gg;q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.carry=num(m.carry,0,MAXC);q.score=num(m.score,0,9999);q.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
   else if(m.t==='pick'&&MP.host&&o){if(hostFree())openLobby(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
@@ -1257,7 +1434,7 @@ function onPickScreen(){
   if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;openLobby(gm)}
 }
 /* Bereit-Runde: erst wenn alle "bereit" gedrückt haben, startet das Spiel bei allen gleichzeitig */
-const GNAME={race:'🏃‍♀️ Wettrennen',stack:'🌾 Heuballen-Turm',sled:'🛷 Schlittenrennen',gift:'🎁 Geschenke-Lauf'};
+const GNAME={peng:'🐧 Pinguin-Rutschpartie',race:'🏃‍♀️ Wettrennen',stack:'🌾 Heuballen-Turm',sled:'🛷 Schlittenrennen',gift:'🎁 Geschenke-Lauf'};
 MP.lobby=null;MP.conf=[];
 function hostFree(){return !$('mpPick').hidden||!$('end').hidden||!$('mpReady').hidden}
 function openLobby(game){MP.lobby=game;MP.conf=[];lobbySync()}
@@ -1284,7 +1461,7 @@ $('readyBack').onclick=()=>{if(MP.host){MP.lobby=null;MP.conf=[];lobbySync()}els
 function mpStart(game,seed){
   audio();setMode(game);resetOthers();MP.pending=MP.fpending=null;MP.lobby=null;MP.conf=[];
   rng=seeded(seed);
-  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='count'}
+  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='peng'){qreset();Q.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='count'}
   screens(null);
 }
 function hostStart(game){
@@ -1296,9 +1473,16 @@ $('pRace').onclick=()=>pickGame('race');
 $('pStack').onclick=()=>pickGame('stack');
 $('pGift').onclick=()=>pickGame('gift');
 $('pSled').onclick=()=>pickGame('sled');
+$('pPeng').onclick=()=>pickGame('peng');
 // Ergebnis-Text für alle Mitspielerinnen
 function mpEndText(){
   const os=others();
+  if(mode==='peng'){
+    const alive=aliveCount()<=1;
+    const rows=[{n:'Du',p:Q.me.place||1},...os.map(o=>({n:o.name,p:o.pg.out?o.pg.place:1}))].sort((a,b)=>a.p-b.p);
+    $('endText').textContent=rows.map(r=>`${r.p}. ${r.n}`).join(' · ')+` · Siege insgesamt: ${pwins}`;
+    const w=rows.filter(r=>r.p===1);if(alive&&w.length===1&&w[0].n!=='Du'){$('endTitle').textContent=w[0].n+' ist die letzte auf der Scholle!'}
+    return}
   if(mode==='race'||mode==='sled'){
     const rows=mode==='race'?[{n:'Du',done:true,p:S.place,c:S.coins},...os.map(o=>({n:o.name,done:o.f.fin,p:o.f.place,c:o.f.coins}))]
       :[{n:'Du',done:true,p:L.place,c:L.p.coins},...os.map(o=>({n:o.name,done:o.sl.fin,p:o.sl.place,c:o.sl.coins}))];
@@ -1328,8 +1512,11 @@ function board(vals){
 let last=0;
 function loop(ts){
   const dt=Math.min(3,last?(ts-last)/16.67:1);last=ts;
-  if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else if(mode==='sled'){lupdate(dt);ldraw()}else{update(dt);draw()}
-  if(MP.on&&++MP.tick%5===0){
+  if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else if(mode==='sled'){lupdate(dt);ldraw()}else if(mode==='peng'){qupdate(dt);qdraw()}else{update(dt);draw()}
+  if(MP.on)MP.tick++;
+  // Pinguine brauchen öfter Updates (Zusammenstöße), die anderen Spiele alle 5 Bilder
+  if(MP.on&&mode==='peng'){if(MP.tick%3===0&&Q.state==='run')qsend()}
+  else if(MP.on&&MP.tick%5===0){
     if(mode==='race'&&S.state==='run')mpSend({t:'s',pid:MP.me,d:S.p.d,x:S.p.x,z:S.p.z,coins:S.coins,fin:false});
     if(mode==='sled'&&L.state==='run')mpSend({t:'l',pid:MP.me,d:L.p.d,x:L.p.x,z:L.p.z,coins:L.p.coins,fin:false});
     if(mode==='gift'&&G.state==='run')mpSend({t:'g',pid:MP.me,x:G.p.x,z:G.p.z,carry:G.p.carry,score:G.p.score,dir:G.p.dir,over:false});
