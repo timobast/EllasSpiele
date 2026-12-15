@@ -52,6 +52,10 @@ input:focus-visible{outline:3px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 @media(pointer:coarse){.keys{display:none}}
 .ver{font-size:13px;opacity:.75;margin-top:6px}
+.rgame{font-size:26px;font-weight:800;margin:0}
+.rlist{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%;max-width:280px}
+.rlist li{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.14);border-radius:12px;padding:6px 14px;font-weight:700}
+#readyBtn[disabled]{background:#86efac;box-shadow:0 5px 0 #16a34a;color:#064e1d}
 .invite{display:flex;flex-direction:column;align-items:center;gap:8px}.invite[hidden],#mpJoinArea[hidden]{display:none}
 #mpJoinArea{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .inv-wa:not(.ghost){background:#25d366;color:#053b1c;box-shadow:0 5px 0 #128c4a}
@@ -74,7 +78,7 @@ input:focus-visible{outline:3px solid var(--acc)}
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 3 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 1.9 · 15.12.2026, 18:54 Uhr</p>
+    <p class="ver">Version 2.0 · 15.12.2026, 19:02 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -151,6 +155,14 @@ input:focus-visible{outline:3px solid var(--acc)}
     </div>
     <button class="inv-wa ghost" id="mpMore">📲 Weitere Freundinnen einladen</button>
     <button class="ghost" data-menu>Verbindung beenden</button>
+  </div>
+  <div class="screen" id="mpReady" hidden>
+    <h2>Gleich geht's los!</h2>
+    <p class="rgame" id="readyGame"></p>
+    <ul class="rlist" id="readyList"></ul>
+    <button id="readyBtn">✋ Ich bin bereit!</button>
+    <p>Wenn alle bereit sind, startet bei allen gleichzeitig der Countdown.</p>
+    <button class="ghost" id="readyBack">Anderes Spiel</button>
   </div>
   <div class="screen" id="end" hidden>
     <div class="big" id="medal"></div>
@@ -443,7 +455,7 @@ const MILES=[[5,'Höher als die Scheune!'],[10,'Über den Tannen!'],[20,'In den 
 let T;
 const snow=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,v:.4+Math.random()*.8}));
 function sreset(){
-  T={state:'wait',t:0,bales:[{x:200-MAXW/2,w:MAXW}],cur:null,falling:null,debris:[],cam:0,
+  T={state:'wait',t:0,count:3.5,bales:[{x:200-MAXW/2,w:MAXW}],cur:null,falling:null,debris:[],cam:0,
     fig:{x:200,y:BH,vy:0,air:false,rot:0,sad:false},fx:[],streak:0,msg:null,miles:0};
   nextBale();
 }
@@ -503,6 +515,7 @@ function sover(){
 
 function supdate(dt){
   T.t+=dt;
+  if(T.state==='count'){const b=Math.ceil(T.count);T.count-=dt/60;if(Math.ceil(T.count)!==b&&T.count>0)snd(440,.15);if(T.count<=0){T.state='play';snd(880,.3);buzz(25)}}
   const f=T.fig;
   if(T.cur){
     const c=T.cur;c.x+=c.dir*c.sp*dt;
@@ -681,6 +694,7 @@ function sdraw(){
   }else g.fillText('Rekord: '+sbest,378,40);
   if(T.msg){g.globalAlpha=Math.min(1,T.msg.life/30);txt(T.msg.txt,200,110,30,'#fff');g.globalAlpha=1}
   if(T.state==='play'&&T.bales.length===1&&T.cur)txt('Tippen zum Fallenlassen!',200,150,24);
+  if(T.state==='count'){const n=Math.ceil(T.count);txt(n>0?String(n):'LOS!',200,330,110)}
 }
 
 /* =================== SPIEL 3: GESCHENKE-LAUF =================== */
@@ -1026,7 +1040,7 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
+function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','mp','mpPick','mpReady','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
 function showEnd(m,t,x){$('endBack').textContent=MP.on?'Verbindung beenden':'Andere Spiele';$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
@@ -1036,7 +1050,7 @@ function setMode(m){
 }
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function begin(){audio();reset();S.state='count';screens(null)}
-function sbegin(){audio();sreset();T.state='play';screens(null)}
+function sbegin(){audio();sreset();T.state='count';screens(null)}
 function lbegin(){audio();rng=Math.random;lreset();L.state='count';screens(null)}
 function gbegin(){audio();rng=Math.random;greset();G.state='count';screens(null)}
 $('mRace').onclick=()=>{setMode('race');reset();screens('start')};
@@ -1191,12 +1205,13 @@ function dropGuest(c){
   const pid=c._pid;if(!pid||!MP.conns[pid])return;
   delete MP.conns[pid];delete MP.others[pid];
   if(!others().length){lost();return}
-  roster();checkPending();
+  MP.conf=(MP.conf||[]).filter(p=>p!==pid);roster();
   if(mode==='race'&&S.state==='over'||mode==='stack'&&T.state==='over'||mode==='gift'&&G.state==='over')mpEndText();
 }
 function roster(){
   const list=[{pid:'h',name:myName(),col:PCOL[0],char:gchar},...others().map(o=>({pid:o.pid,name:o.name,col:o.col,char:o.char}))];
   mpSend({t:'roster',list});pickTitle();
+  if(MP.lobby)lobbySync();
 }
 // Mitspielerin: Verbindung zur Gastgeberin
 function guestWire(c){
@@ -1224,8 +1239,10 @@ function onMsg(m){
   else if(m.t==='l'&&o){const q=o.sl;q.td=num(m.d,-100,SLRACE+5000);q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.coins=num(m.coins,0,9999);if(m.fin){q.fin=true;q.place=num(m.place,1,8)}if(mode==='sled'&&L.state==='over')mpEndText()}
   else if(m.t==='h'&&o){o.h=num(m.h,0,9999);o.hover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
   else if(m.t==='g'&&o){const q=o.gg;q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.carry=num(m.carry,0,MAXC);q.score=num(m.score,0,9999);q.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
-  else if(m.t==='pick'&&MP.host&&o){if(!$('mpPick').hidden||!$('end').hidden)hostStart(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
-  else if(m.t==='ready'&&MP.host&&o){o.ready=true;checkPending()}
+  else if(m.t==='pick'&&MP.host&&o){if(hostFree())openLobby(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
+  else if(m.t==='conf'&&MP.host&&o){if(MP.lobby&&!MP.conf.includes(o.pid))MP.conf.push(o.pid);lobbySync()}
+  else if(m.t==='unlobby'&&MP.host&&o){MP.lobby=null;MP.conf=[];lobbySync()}
+  else if(m.t==='lobby'&&!MP.host){MP.lobby=m.game?gameOf(m.game):null;MP.conf=Array.isArray(m.conf)?m.conf.map(String).slice(0,MAXP):[];lobbyShow()}
   else if(m.t==='busy'){$('mpPickTitle').textContent='Die anderen spielen noch. Gleich geht\'s los!'}
 }
 function pickTitle(){
@@ -1236,25 +1253,45 @@ function pickTitle(){
 }
 function onPickScreen(){
   if(!MP.on)return;
-  if(!MP.host)mpSend({t:'ready'});
-  else if(MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}
-  else checkPending();
+  if(MP.lobby){screens('mpReady');lobbyShow();return}
+  if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;openLobby(gm)}
 }
-function checkPending(){if(MP.host&&MP.pending&&!$('mpPick').hidden)hostStart(MP.pending)}
+/* Bereit-Runde: erst wenn alle "bereit" gedrückt haben, startet das Spiel bei allen gleichzeitig */
+const GNAME={race:'🏃‍♀️ Wettrennen',stack:'🌾 Heuballen-Turm',sled:'🛷 Schlittenrennen',gift:'🎁 Geschenke-Lauf'};
+MP.lobby=null;MP.conf=[];
+function hostFree(){return !$('mpPick').hidden||!$('end').hidden||!$('mpReady').hidden}
+function openLobby(game){MP.lobby=game;MP.conf=[];lobbySync()}
+function lobbySync(){ // nur die Gastgeberin
+  mpSend({t:'lobby',game:MP.lobby,conf:MP.conf});lobbyShow();
+  const all=['h',...others().map(o=>o.pid)];
+  if(MP.lobby&&all.every(p=>MP.conf.includes(p))){const g=MP.lobby;MP.lobby=null;MP.conf=[];setTimeout(()=>hostStart(g),300)}
+}
+function lobbyShow(){
+  if(!MP.lobby){if(!$('mpReady').hidden){pickTitle();screens('mpPick')}return}
+  if(!$('mpPick').hidden)screens('mpReady');
+  if(!$('end').hidden){$('endText').textContent=$('endText').textContent.replace(/ · Nächstes Spiel:.*$/,'')+' · Nächstes Spiel: '+GNAME[MP.lobby]+' – drück auf Nochmal!'}
+  $('readyGame').textContent=GNAME[MP.lobby];
+  const rows=[{pid:MP.me,n:'Du'},...others().map(o=>({pid:o.pid,n:o.name}))];
+  const ul=$('readyList');ul.textContent='';
+  for(const r of rows){const li=document.createElement('li');const a=document.createElement('span');a.textContent=r.n;const b=document.createElement('span');const ok=MP.conf.includes(r.pid);b.textContent=ok?'✅ bereit':'⏳ wartet';li.append(a,b);ul.append(li)}
+  const me=MP.conf.includes(MP.me);$('readyBtn').disabled=me;$('readyBtn').textContent=me?'✅ Du bist bereit':'✋ Ich bin bereit!';
+}
+$('readyBtn').onclick=()=>{
+  if(!MP.lobby||MP.conf.includes(MP.me))return;buzz(15);
+  if(MP.host){MP.conf.push('h');lobbySync()}else{MP.conf.push(MP.me);lobbyShow();mpSend({t:'conf'})}
+};
+$('readyBack').onclick=()=>{if(MP.host){MP.lobby=null;MP.conf=[];lobbySync()}else{mpSend({t:'unlobby'});MP.lobby=null;lobbyShow()}};
 function mpStart(game,seed){
-  audio();setMode(game);resetOthers();MP.pending=MP.fpending=null;
+  audio();setMode(game);resetOthers();MP.pending=MP.fpending=null;MP.lobby=null;MP.conf=[];
   rng=seeded(seed);
-  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='play'}
+  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='count'}
   screens(null);
 }
 function hostStart(game){
-  const wait=others().filter(o=>!o.ready);
-  if(wait.length){MP.pending=game;$('mpPickTitle').textContent=wait.map(o=>o.name).join(', ')+(wait.length>1?' spielen':' spielt')+' noch. Es geht gleich los!';return}
   const seed=Math.floor(Math.random()*2**31);
-  for(const o of others())o.ready=false;
   mpSend({t:'start',game,seed});mpStart(game,seed);
 }
-function pickGame(game){if(MP.host)hostStart(game);else{mpSend({t:'pick',game});$('mpPickTitle').textContent='Gleich geht\'s los…'}}
+function pickGame(game){if(MP.host)openLobby(game);else{mpSend({t:'pick',game});$('mpPickTitle').textContent='Gleich geht\'s los…'}}
 $('pRace').onclick=()=>pickGame('race');
 $('pStack').onclick=()=>pickGame('stack');
 $('pGift').onclick=()=>pickGame('gift');
