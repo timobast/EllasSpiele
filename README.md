@@ -19,3 +19,7 @@ Die Seite läuft über GitHub Pages: `index.html` öffnen, fertig. Es gibt keine
 - Alles steckt in `index.html` (Canvas + JavaScript).
 - Für „Zusammen spielen" verbinden sich die Browser direkt per WebRTC über [PeerJS](https://peerjs.com/) (`peerjs.min.js`, Version 1.5.4, MIT-Lizenz). Zum ersten Finden nutzen sie den öffentlichen PeerJS-Vermittlungsserver. Es gibt keinen Chat, und es wird nichts gespeichert.
 - Zum lokalen Testen mit einem eigenen PeerJS-Server: `index.html?peer=127.0.0.1:9000`
+
+## Version
+
+Die Versionsnummer mit Datum und Uhrzeit steht unten auf der Startseite (`<p class="ver">` in `index.html`). Bei jedem Update dort hochzählen.
