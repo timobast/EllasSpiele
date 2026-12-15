@@ -1,0 +1,17 @@
+# Ellas Spiele
+
+Zwei Browser-Spiele, zusammen mit Claude programmiert:
+
+- **Wettrennen**: Lauf gegen Fuchs, Hase und Bär, sammle Münzen und Blitze, spring über Hürden und weich Pfützen aus.
+- **Heuballen-Turm**: Lass schwebende Heuballen im richtigen Moment fallen und bau einen Turm, so hoch du kannst.
+- **Zu zweit spielen**: Eine erstellt ein Spiel und bekommt einen Code (z. B. `PFERD-42`), die andere gibt ihn ein. Das klappt übers Internet, auch an verschiedenen Orten.
+
+## Spielen
+
+Die Seite läuft über GitHub Pages: `index.html` öffnen, fertig. Es gibt keinen Build-Schritt.
+
+## Technik
+
+- Alles steckt in `index.html` (Canvas + JavaScript).
+- Für „Zu zweit" verbinden sich die beiden Browser direkt per WebRTC über [PeerJS](https://peerjs.com/) (`peerjs.min.js`, Version 1.5.4, MIT-Lizenz). Zum ersten Finden nutzen sie den öffentlichen PeerJS-Vermittlungsserver. Es gibt keinen Chat, und es wird nichts gespeichert.
+- Zum lokalen Testen mit einem eigenen PeerJS-Server: `index.html?peer=127.0.0.1:9000`
