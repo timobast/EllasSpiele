@@ -75,10 +75,10 @@ input:focus-visible{outline:3px solid var(--acc)}
     <h2>Wie wollt ihr spielen?</h2>
     <div class="games">
       <button id="mSolo"><span>🙋‍♀️</span><div>Allein spielen<small>Gegen Willi, Fuchs, Hase und Bär</small></div></button>
-      <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 3 Freundinnen übers Internet</small></div></button>
+      <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.0 · 15.12.2026, 19:02 Uhr</p>
+    <p class="ver">Version 2.1 · 15.12.2026, 19:05 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -689,8 +689,8 @@ function sdraw(){
   g.textAlign='right';g.fillStyle='#ffd23f';
   if(MP.on){g.fillText('Rekord: '+sbest,378,40);board(o=>o.h+(o.hover?' ✋':''));
     // Hoehen-Leiste: alle zusammen
-    const os=others(),mx=Math.max(10,T.bales.length-1,...os.map(o=>o.h))+3;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(374,170,16,360,8);g.fill();
-    for(const [h,c] of [...os.map(o=>[o.h,o.col]),[T.bales.length-1,'#ffd23f']]){g.fillStyle=c;g.beginPath();g.arc(382,530-h/mx*360,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+    const os=others(),mx=Math.max(10,T.bales.length-1,...os.map(o=>o.h))+3;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(374,200,16,330,8);g.fill();
+    for(const [h,c] of [...os.map(o=>[o.h,o.col]),[T.bales.length-1,'#ffd23f']]){g.fillStyle=c;g.beginPath();g.arc(382,530-h/mx*330,8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
   }else g.fillText('Rekord: '+sbest,378,40);
   if(T.msg){g.globalAlpha=Math.min(1,T.msg.life/30);txt(T.msg.txt,200,110,30,'#fff');g.globalAlpha=1}
   if(T.state==='play'&&T.bales.length===1&&T.cur)txt('Tippen zum Fallenlassen!',200,150,24);
@@ -1076,11 +1076,11 @@ const vibLabel=()=>{$('vibBtn').textContent='📳 Vibration: '+(vibOn?'an':'aus'
 if(canVib){$('vibBtn').hidden=false;vibLabel()}
 $('vibBtn').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem('spiele-vibration',vibOn?'an':'aus')}catch(e){}vibLabel();buzz(30)};
 
-/* =================== ZUSAMMEN SPIELEN (bis zu 4, übers Internet) =================== */
+/* =================== ZUSAMMEN SPIELEN (bis zu 6, übers Internet) =================== */
 // Wer zuerst das Geheimwort eintippt, wird "Gastgeberin" (host). Alle anderen verbinden sich mit ihr,
 // sie leitet die Nachrichten an alle weiter.
-const PREFIX='ellaspiele-v2-',MAXP=4;
-const PCOL=['#ff4fa3','#2f8cff','#ff8a1f','#8b5cf6'];
+const PREFIX='ellaspiele-v2-',MAXP=6;
+const PCOL=['#ff4fa3','#2f8cff','#ff8a1f','#8b5cf6','#14b8a6','#ef4444'];
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun3.l.google.com:19302']},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const peerOpts=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return {debug:0,config:ICE};const [host,port]=q.split(':');return {host,port:+port||9000,path:'/',secure:false,debug:0,config:ICE}})();
@@ -1233,10 +1233,10 @@ function onMsg(m){
       MP.others[pid]=keep[pid]||newOther(pid,cleanName(p.name),PCOL.includes(p.col)?p.col:PCOL[1],charOf(p.char))}
     pickTitle();if(!$('end').hidden)mpEndText()}
   else if(m.t==='rejoin'&&!MP.host){rejoin()}
-  else if(m.t==='full'&&!MP.host){backToConnect('Das Spiel ist schon voll. Es können höchstens 4 zusammen spielen.')}
+  else if(m.t==='full'&&!MP.host){backToConnect('Das Spiel ist schon voll. Es können höchstens '+MAXP+' zusammen spielen.')}
   else if(m.t==='start'&&!MP.host){mpStart(gameOf(m.game),num(m.seed,0,2**31))}
-  else if(m.t==='s'&&o){const f=o.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,8)}if(mode==='race'&&S.state==='over')mpEndText()}
-  else if(m.t==='l'&&o){const q=o.sl;q.td=num(m.d,-100,SLRACE+5000);q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.coins=num(m.coins,0,9999);if(m.fin){q.fin=true;q.place=num(m.place,1,8)}if(mode==='sled'&&L.state==='over')mpEndText()}
+  else if(m.t==='s'&&o){const f=o.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,10)}if(mode==='race'&&S.state==='over')mpEndText()}
+  else if(m.t==='l'&&o){const q=o.sl;q.td=num(m.d,-100,SLRACE+5000);q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.coins=num(m.coins,0,9999);if(m.fin){q.fin=true;q.place=num(m.place,1,10)}if(mode==='sled'&&L.state==='over')mpEndText()}
   else if(m.t==='h'&&o){o.h=num(m.h,0,9999);o.hover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
   else if(m.t==='g'&&o){const q=o.gg;q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.carry=num(m.carry,0,MAXC);q.score=num(m.score,0,9999);q.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
   else if(m.t==='pick'&&MP.host&&o){if(hostFree())openLobby(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
@@ -1319,9 +1319,10 @@ function mpEndText(){
 // kleine Punkteliste oben rechts
 function board(vals){
   const os=others();if(!os.length)return;
-  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(250,62,142,8+os.length*22,10);g.fill();
-  g.font='bold 15px "Baloo 2",sans-serif';g.textAlign='left';
-  os.forEach((o,i)=>{g.fillStyle=o.col;g.beginPath();g.arc(264,77+i*22,6,0,7);g.fill();g.fillStyle='#fff';g.fillText(o.name,276,82+i*22);g.textAlign='right';g.fillText(String(vals(o)),384,82+i*22);g.textAlign='left'});
+  const lh=os.length>3?19:22;
+  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.roundRect(250,62,142,8+os.length*lh,10);g.fill();
+  g.font=`bold ${lh>20?15:14}px "Baloo 2",sans-serif`;g.textAlign='left';
+  os.forEach((o,i)=>{const y=62+4+lh*i+lh/2;g.fillStyle=o.col;g.beginPath();g.arc(264,y,6,0,7);g.fill();g.fillStyle='#fff';g.fillText(o.name,276,y+5);g.textAlign='right';g.fillText(String(vals(o)),384,y+5);g.textAlign='left'});
 }
 
 let last=0;
