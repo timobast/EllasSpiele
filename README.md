@@ -4,7 +4,7 @@ Zwei Browser-Spiele, zusammen mit Claude programmiert:
 
 - **Wettrennen**: Lauf gegen Fuchs, Hase und Bär, sammle Münzen und Blitze, spring über Hürden und weich Pfützen aus.
 - **Heuballen-Turm**: Lass schwebende Heuballen im richtigen Moment fallen und bau einen Turm, so hoch du kannst.
-- **Zu zweit spielen**: Eine erstellt ein Spiel und bekommt einen Code (z. B. `PFERD-42`), die andere gibt ihn ein. Das klappt übers Internet, auch an verschiedenen Orten.
+- **Zu zweit spielen**: Beide denken sich ein gemeinsames Geheimwort aus (z. B. `EINHORN7`), tippen es ein und drücken „Verbinden“. Wer zuerst da ist, wartet, und die Zweite wird automatisch verbunden. Das klappt übers Internet, auch an verschiedenen Orten.
 
 ## Spielen
 

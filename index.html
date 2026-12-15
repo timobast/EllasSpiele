@@ -40,6 +40,7 @@ button.ghost{background:transparent;color:#fff;box-shadow:none;text-decoration:u
 .field{display:flex;gap:8px;width:100%;max-width:300px}
 input{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:14px;padding:8px 12px;min-height:48px;width:100%;text-align:center;text-transform:uppercase}
 input:focus-visible{outline:3px solid var(--acc)}
+#myName{text-transform:none}
 #mpStatus{min-height:1.4em;font-weight:700;color:var(--acc)}
 .code{font-size:44px;font-weight:800;letter-spacing:2px;background:#fff;color:#123;border-radius:16px;padding:2px 18px}
 .keys{opacity:.85;font-size:14px;margin:0 0 20px;text-align:center;padding:0 12px}
@@ -82,12 +83,10 @@ input:focus-visible{outline:3px solid var(--acc)}
     <h2>Zu zweit spielen</h2>
     <p><b>Dein Name:</b></p>
     <div class="field"><input id="myName" maxlength="12" placeholder="Name" autocomplete="off"></div>
-    <div id="mpHost">
-      <button id="mpCreate">Spiel erstellen</button>
-    </div>
-    <div id="mpCodeBox" hidden><p>Schick diesen Code deiner Freundin:</p><div class="code" id="mpCode"></div></div>
-    <p id="mpOr">oder Code von deiner Freundin eingeben:</p>
-    <div class="field" id="mpJoinBox"><input id="joinCode" maxlength="12" placeholder="z.B. PFERD-42" autocomplete="off"><button id="mpJoin">Los</button></div>
+    <p><b>Euer Geheimwort:</b></p>
+    <div class="field"><input id="roomWord" maxlength="16" placeholder="z.B. EINHORN7" autocomplete="off"></div>
+    <p>Denkt euch zusammen ein Wort aus. Ihr müsst beide genau dasselbe eintippen.</p>
+    <button id="mpConnect">Verbinden</button>
     <p id="mpStatus" aria-live="polite"></p>
     <button class="ghost" data-menu>Zurück zum Menü</button>
   </div>
@@ -635,7 +634,7 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','start','sstart','mp','mpPick','end'])$(s).hidden=s!==id}
+function screens(id){for(const s of ['menu','start','sstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick'&&MP.on){mpSend({t:'ready'});if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}}}
 function showEnd(m,t,x){$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
@@ -652,72 +651,86 @@ $('go').onclick=begin;
 $('sgo').onclick=sbegin;
 $('again').onclick=()=>{
   if(!MP.on)return mode==='race'?begin():sbegin();
-  if(MP.host){screens('mpPick')}else{mpSend({t:'again'});$('endText').textContent='Warte, bis '+MP.fname+' ein Spiel aussucht…'}
+  $('mpPickTitle').textContent='Nochmal mit '+MP.fname+'!';screens('mpPick');
 };
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{mpClose();setMode('menu');reset();screens('menu')};
 
 /* =================== ZU ZWEIT (übers Internet) =================== */
-const WORDS=['PFERD','HASE','FUCHS','STERN','SCHNEE','BLITZ','KEKS','PONY','HEU','RENTIER'];
-const PREFIX='ellaspiele-v1-';
+const PREFIX='ellaspiele-v2-';
 const peerOpts=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return {debug:0};const [host,port]=q.split(':');return {host,port:+port||9000,path:'/',secure:false,debug:0}})();
 const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
 function status(t){$('mpStatus').textContent=t}
 function myName(){return ($('myName').value.trim()||'Spielerin').slice(0,12)}
-try{$('myName').value=localStorage.getItem('spiele-name')||''}catch(e){}
-$('myName').addEventListener('change',()=>{try{localStorage.setItem('spiele-name',$('myName').value.trim())}catch(e){}});
+try{$('myName').value=localStorage.getItem('spiele-name')||'';$('roomWord').value=localStorage.getItem('spiele-wort')||''}catch(e){}
 function mpSend(m){try{if(MP.conn&&MP.conn.open)MP.conn.send(JSON.stringify(m))}catch(e){}}
-function mpClose(){const was=MP.on;MP.on=false;try{MP.conn&&MP.conn.close()}catch(e){}try{MP.peer&&MP.peer.destroy()}catch(e){}MP.conn=MP.peer=null;rng=Math.random;return was}
-function mpReady(){
-  if(typeof Peer==='undefined'){status('Zu zweit geht nur auf der richtigen Internetseite des Spiels.');return false}
-  mpClose();$('myName').blur();return true
+let retryT=null;
+function mpClose(){const was=MP.on,p=MP.peer,c=MP.conn;MP.on=false;MP.active=false;clearTimeout(retryT);MP.conn=MP.peer=null;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}rng=Math.random;return was}
+function showConnect(msg){$('mpConnect').hidden=false;status(msg||'')}
+$('mMulti').onclick=()=>{setMode('menu');showConnect('');screens('mp')};
+// Beide tippen dasselbe Geheimwort. Wer zuerst da ist, wartet; die Zweite verbindet sich automatisch.
+function connect(){
+  const word=norm($('roomWord').value);
+  if(word.length<3){status('Das Geheimwort braucht mindestens 3 Buchstaben oder Zahlen.');return}
+  if(typeof Peer==='undefined'){status('Zu zweit geht nur auf der richtigen Internetseite des Spiels.');return}
+  try{localStorage.setItem('spiele-name',$('myName').value.trim());localStorage.setItem('spiele-wort',$('roomWord').value.trim())}catch(e){}
+  mpClose();document.activeElement&&document.activeElement.blur();
+  MP.word=word;MP.active=true;$('mpConnect').hidden=true;status('Suche deine Freundin…');
+  tryHost();
 }
-$('mMulti').onclick=()=>{setMode('menu');$('mpCodeBox').hidden=true;$('mpHost').hidden=false;$('mpOr').hidden=false;$('mpJoinBox').hidden=false;status('');screens('mp')};
-$('mpCreate').onclick=()=>{
-  if(!mpReady())return;
-  const code=WORDS[Math.floor(Math.random()*WORDS.length)]+'-'+(10+Math.floor(Math.random()*90));
-  status('Einen Moment…');
-  const peer=new Peer(PREFIX+norm(code),peerOpts);MP.peer=peer;MP.host=true;
-  peer.on('open',()=>{$('mpCode').textContent=code;$('mpCodeBox').hidden=false;$('mpHost').hidden=true;$('mpOr').hidden=true;$('mpJoinBox').hidden=true;status('Warte auf deine Freundin…')});
+function tryHost(){
+  if(!MP.active)return;
+  const peer=new Peer(PREFIX+MP.word,peerOpts);MP.peer=peer;MP.host=true;
+  peer.on('open',()=>{if(MP.peer===peer&&!MP.on)status('Warte auf deine Freundin… Sie muss dasselbe Geheimwort eintippen.')});
   peer.on('connection',c=>{if(MP.conn&&MP.conn.open){c.close();return}wire(c)});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){mpClose();$('mpCreate').onclick()}else status(netErr(e))});
-};
-$('mpJoin').onclick=()=>{
-  const code=norm($('joinCode').value);if(code.length<3){status('Bitte gib den Code ein.');return}
-  if(!mpReady())return;
-  status('Verbinde…');
+  peer.on('disconnected',()=>{if(MP.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{if(MP.peer!==peer)return;if(e.type==='unavailable-id'){MP.peer=null;peer.destroy();tryJoin()}else fail(e)});
+}
+function tryJoin(){
+  if(!MP.active)return;
   const peer=new Peer(peerOpts);MP.peer=peer;MP.host=false;
-  peer.on('open',()=>wire(peer.connect(PREFIX+code,{reliable:true})));
-  peer.on('error',e=>status(e.type==='peer-unavailable'?'Diesen Code gibt es nicht. Stimmt er?':netErr(e)));
-};
-$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').onclick()});
+  peer.on('open',()=>{if(MP.peer===peer)wire(peer.connect(PREFIX+MP.word,{reliable:true}))});
+  peer.on('error',e=>{if(MP.peer!==peer)return;if(e.type==='peer-unavailable'){retry()}else fail(e)});
+}
+function retry(){if(!MP.active)return;const p=MP.peer;MP.peer=null;MP.conn=null;try{p&&p.destroy()}catch(e){}clearTimeout(retryT);retryT=setTimeout(tryHost,1000+Math.random()*1500)}
+function fail(e){const w=MP.word;mpClose();MP.word=w;showConnect(netErr(e))}
+$('mpConnect').onclick=connect;
+$('roomWord').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 function netErr(e){return e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Keine Verbindung zum Internet-Vermittler. Versuch es gleich nochmal.':e.type==='browser-incompatible'?'Dieser Browser kann das leider nicht.':'Hoppla, das hat nicht geklappt. Versuch es nochmal.'}
+function lost(){if(!MP.on)return;mpClose();setMode('menu');reset();screens('mp');showConnect('Die Verbindung wurde beendet. Drück auf Verbinden, um es nochmal zu versuchen.')}
+// Herzschlag: jede Sekunde ein Lebenszeichen; 7 Sekunden Stille = Verbindung weg
+addEventListener('pagehide',()=>mpClose());
+setInterval(()=>{if(!MP.on)return;mpSend({t:'ping'});if(Date.now()-MP.lastRx>7000)lost()},1000);
 function wire(c){
   MP.conn=c;
-  const t=setTimeout(()=>{if(!c.open)status('Die Verbindung klappt gerade nicht. Versucht es nochmal.')},15000);
-  c.on('open',()=>{clearTimeout(t);MP.on=true;mpSend({t:'hello',name:myName(),shirt});
-    if(MP.host){$('mpPickTitle').textContent='Verbunden!';screens('mpPick')}else status('Verbunden! Warte, bis das Spiel startet…')});
-  c.on('data',raw=>{let m;try{m=JSON.parse(raw)}catch(e){return}if(m&&typeof m==='object')onMsg(m)});
-  c.on('close',()=>{if(!MP.on)return;mpClose();setMode('menu');reset();screens('mp');$('mpCodeBox').hidden=true;$('mpHost').hidden=false;$('mpOr').hidden=false;$('mpJoinBox').hidden=false;status('Die Verbindung wurde beendet.')});
+  const t=setTimeout(()=>{if(MP.conn===c&&!c.open)retry()},12000);
+  c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.fready=false;MP.pending=null;mpSend({t:'hello',name:myName(),shirt});
+    $('mpPickTitle').textContent='Verbunden!';screens('mpPick')});
+  MP.lastRx=Date.now();
+  c.on('data',raw=>{MP.lastRx=Date.now();let m;try{m=JSON.parse(raw)}catch(e){return}if(m&&typeof m==='object')onMsg(m)});
+  c.on('close',()=>{if(MP.conn===c)lost()});
 }
 const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
 function onMsg(m){
   if(m.t==='hello'){MP.fname=String(m.name||'Freundin').slice(0,12);MP.fshirt=/^#[0-9a-f]{6}$/i.test(m.shirt)&&m.shirt!==shirt?m.shirt:(shirt==='#2f8cff'?'#ff8a1f':'#2f8cff');
-    if(MP.host)$('mpPickTitle').textContent='Verbunden mit '+MP.fname+'!';else status('Verbunden mit '+MP.fname+'! Warte, bis '+MP.fname+' ein Spiel aussucht…')}
+    if(!$('mpPick').hidden)$('mpPickTitle').textContent='Verbunden mit '+MP.fname+'!'}
   else if(m.t==='start'&&!MP.host){mpStart(m.game==='stack'?'stack':'race',num(m.seed,0,2**31))}
   else if(m.t==='s'){const f=MP.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,5)}if(mode==='race'&&S.state==='over')mpEndText()}
   else if(m.t==='h'){MP.fh=num(m.h,0,9999);MP.fover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
-  else if(m.t==='again'&&MP.host&&!$('end').hidden){$('endText').textContent=MP.fname+' möchte nochmal spielen!'}
+  else if(m.t==='pick'&&MP.host){if(!$('mpPick').hidden||!$('end').hidden)hostStart(m.game==='stack'?'stack':'race');else{MP.fpending=m.game==='stack'?'stack':'race';mpSend({t:'busy'})}}
+  else if(m.t==='ready'){MP.fready=true;if(MP.host&&MP.pending&&!$('mpPick').hidden)hostStart(MP.pending)}
+  else if(m.t==='busy'){$('mpPickTitle').textContent=MP.fname+' spielt noch. Gleich nochmal!'}
 }
 function mpStart(game,seed){
   audio();setMode(game);
-  MP.f={d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0};MP.fh=0;MP.fover=false;
+  MP.f={d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0};MP.fh=0;MP.fover=false;MP.fready=false;MP.pending=null;MP.fpending=null;
   rng=seeded(seed);
   if(game==='race'){reset();S.state='count'}else{sreset();T.state='play'}
   screens(null);
 }
-function hostStart(game){const seed=Math.floor(Math.random()*2**31);mpSend({t:'start',game,seed});mpStart(game,seed)}
-$('pRace').onclick=()=>hostStart('race');
-$('pStack').onclick=()=>hostStart('stack');
+function hostStart(game){if(!MP.fready){MP.pending=game;$('mpPickTitle').textContent=MP.fname+' spielt noch. Es geht gleich los!';return}const seed=Math.floor(Math.random()*2**31);mpSend({t:'start',game,seed});mpStart(game,seed)}
+function pickGame(game){if(MP.host)hostStart(game);else{mpSend({t:'pick',game});$('mpPickTitle').textContent='Gleich geht\'s los…'}}
+$('pRace').onclick=()=>pickGame('race');
+$('pStack').onclick=()=>pickGame('stack');
 function mpEndText(){
   let t;
   if(mode==='race'){const f=MP.f;t=f.fin?`${MP.fname}: Platz ${f.place}, ${f.coins} Münzen`:`${MP.fname} läuft noch…`;
