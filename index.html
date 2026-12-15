@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ellas Spiele</title>
 <meta name="claude:search" content="Vier bunte Kinderspiele im Browser. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Beim Schlittenrennen saust man den Berg hinunter, vorbei an Tannen und über Schanzen. Mit bis zu vier Leuten übers Internet spielbar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,12 +11,15 @@
 :root{color-scheme:light dark;--bg:light-dark(#2e9e4f,#123d22);--ink:#fff;--panel:light-dark(#1d6b35,#0b2615);--acc:#ffd23f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{touch-action:manipulation}
+:root{--chrome:250px}
 h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:14px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 p.sub{margin:0 0 10px;opacity:.9}
-#wrap{position:relative;width:min(420px,96vw);aspect-ratio:400/640;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 var(--panel),0 18px 40px rgba(0,0,0,.35);background:#c8452d}
+#wrap{position:relative;width:min(420px,96vw,calc((100vh - var(--chrome))*.625));width:min(420px,96vw,calc((100dvh - var(--chrome))*.625));flex:none;aspect-ratio:400/640;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 var(--panel),0 18px 40px rgba(0,0,0,.35);background:#c8452d}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(10,40,20,.72);gap:10px}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;text-align:center;padding:20px 16px;background:rgba(10,40,20,.72);gap:10px}
 .screen[hidden]{display:none}
 .screen h2{font-size:38px;line-height:1.05;margin:0}
 .screen p{margin:0;max-width:30ch}
@@ -34,7 +37,7 @@ button.ghost{background:transparent;color:#fff;box-shadow:none;text-decoration:u
 .games button span{font-size:34px;line-height:1}
 .games small{display:block;font-size:14px;font-weight:500}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(420px,96vw);margin:18px 0 10px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(420px,96vw);margin:16px 0 10px;margin-bottom:calc(10px + env(safe-area-inset-bottom))}
 .pad[hidden]{display:none}
 .pad button{font-size:28px;min-height:64px}
 #pad2{grid-template-columns:minmax(0,1fr)}
@@ -47,6 +50,12 @@ input:focus-visible{outline:3px solid var(--acc)}
 .code{font-size:44px;font-weight:800;letter-spacing:2px;background:#fff;color:#123;border-radius:16px;padding:2px 18px}
 .keys{opacity:.85;font-size:14px;margin:0 0 20px;text-align:center;padding:0 12px}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+@media(pointer:coarse){.keys{display:none}}
+/* Handy: kleiner Titel, damit Spielfeld und Knöpfe auf den Bildschirm passen */
+@media(max-height:820px){:root{--chrome:158px}h1{font-size:24px;margin:6px 0 4px}p.sub{display:none}.keys{display:none}.pad{margin-top:10px}.pad button{min-height:70px}}
+@media(max-height:700px){.screen{gap:7px;padding:14px 12px}.screen h2{font-size:27px}.big{font-size:52px}.screen p{font-size:14px;line-height:1.3}
+  .games{gap:7px}.games button{font-size:17px;padding:6px 12px;min-height:44px}.games button span{font-size:26px}.games small{font-size:12px}
+  button{font-size:17px;min-height:44px;padding:6px 16px}input{min-height:44px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -60,6 +69,7 @@ input:focus-visible{outline:3px solid var(--acc)}
       <button id="mSolo"><span>🙋‍♀️</span><div>Allein spielen<small>Gegen Willi, Fuchs, Hase und Bär</small></div></button>
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 3 Freundinnen übers Internet</small></div></button>
     </div>
+    <button class="ghost" id="vibBtn" hidden></button>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -178,6 +188,10 @@ function snd(f,dur=.1,type='square',vol=.08){
   gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
   o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
 }
+// sanfte Vibration (geht auf Android, nicht auf dem iPhone)
+const canVib=typeof navigator.vibrate==='function';
+let vibOn=true;try{vibOn=localStorage.getItem('spiele-vibration')!=='aus'}catch(e){}
+function buzz(p){if(vibOn&&canVib)try{navigator.vibrate(p)}catch(e){}}
 function txt(t,x,y,size,col='#fff'){g.font=`800 ${size}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineWidth=Math.max(4,size/12);g.strokeStyle='#000';g.fillStyle=col;g.strokeText(t,x,y);g.fillText(t,x,y)}
 
 /* =================== SPIEL 1: WETTRENNEN =================== */
@@ -223,15 +237,15 @@ function spawn(){
   }
 }
 
-function move(dir){if(mode!=='race'||S.state!=='run')return;S.p.lane=Math.max(0,Math.min(2,S.p.lane+dir));snd(500,.05,'triangle')}
-function jump(){if(mode!=='race'||S.state!=='run'||S.p.z>0||S.p.stun>0)return;S.p.vz=7.2;snd(700,.12,'triangle')}
+function move(dir){if(mode!=='race'||S.state!=='run')return;buzz(5);S.p.lane=Math.max(0,Math.min(2,S.p.lane+dir));snd(500,.05,'triangle')}
+function jump(){if(mode!=='race'||S.state!=='run'||S.p.z>0||S.p.stun>0)return;S.p.vz=7.2;buzz(6);snd(700,.12,'triangle')}
 
 function update(dt){
   S.t+=dt;
   if(S.state==='count'){
     const before=Math.ceil(S.count);S.count-=dt/60;
     if(Math.ceil(S.count)!==before&&S.count>0)snd(440,.15);
-    if(S.count<=0){S.state='run';snd(880,.3)}
+    if(S.count<=0){S.state='run';snd(880,.3);buzz(25)}
     return;
   }
   if(S.state!=='run'&&S.state!=='done')return;
@@ -257,13 +271,13 @@ function update(dt){
       if(o.hit)continue;
       const sy=PY-(o.d-p.d);
       if(Math.abs(sy-PY)>22||Math.abs(LANES[o.lane]-p.x)>45)continue;
-      if(o.t==='coin'){o.hit=1;S.coins++;snd(1200,.08,'square',.05);S.fx.push({x:LANES[o.lane],y:PY-30,txt:'+1',life:40})}
-      else if(o.t==='bolt'){o.hit=1;p.boost=180;snd(300,.3,'sawtooth');S.fx.push({x:LANES[o.lane],y:PY-30,txt:'TURBO!',life:60})}
-      else if(p.z<18&&p.stun<=0&&p.boost<=0){o.hit=1;p.stun=70;p.v=1;snd(120,.3,'sawtooth',.1);S.fx.push({x:p.x,y:PY-40,txt:o.t==='puddle'?'Platsch!':'Autsch!',life:50})}
+      if(o.t==='coin'){o.hit=1;S.coins++;buzz(8);snd(1200,.08,'square',.05);S.fx.push({x:LANES[o.lane],y:PY-30,txt:'+1',life:40})}
+      else if(o.t==='bolt'){o.hit=1;p.boost=180;buzz([15,40,15]);snd(300,.3,'sawtooth');S.fx.push({x:LANES[o.lane],y:PY-30,txt:'TURBO!',life:60})}
+      else if(p.z<18&&p.stun<=0&&p.boost<=0){o.hit=1;p.stun=70;p.v=1;buzz(45);snd(120,.3,'sawtooth',.1);S.fx.push({x:p.x,y:PY-40,txt:o.t==='puddle'?'Platsch!':'Autsch!',life:50})}
     }
     S.objs=S.objs.filter(o=>o.d>p.d-200);
     if(p.d>=RACE){
-      S.state='done';
+      S.state='done';buzz([30,60,30,60,60]);
       S.place=1+S.rivals.filter(r=>r.d>=RACE).length+(MP.on?others().filter(o=>o.f.fin).length:0);
       mpSend({t:'s',pid:MP.me,d:RACE,x:p.x,z:0,coins:S.coins,fin:true,place:S.place});
       snd(660,.15);setTimeout(()=>snd(880,.15),150);setTimeout(()=>snd(1320,.3),300);
@@ -444,18 +458,18 @@ function land(){
   let l=Math.max(b.x,top.x),r=Math.min(b.x+b.w,top.x+top.w);
   if(r-l<=0){
     T.debris.push({x:b.x,w:b.w,y:b.y,vy:0,vx:b.x<top.x?-2:2,rot:0,vr:b.x<top.x?-.05:.05});
-    T.state='miss';T.fig.sad=true;snd(150,.4,'sawtooth',.1);
+    T.state='miss';T.fig.sad=true;buzz([40,60,80]);snd(150,.4,'sawtooth',.1);
     setTimeout(sover,1400);return;
   }
   const off=b.x-top.x;
   if(Math.abs(off)<6){
-    l=top.x;r=top.x+top.w;T.streak++;
+    l=top.x;r=top.x+top.w;T.streak++;buzz([10,40,10]);
     const grow=T.streak>=2?8:0;
     l=Math.max(0,l-grow/2);r=Math.min(W,r+grow/2);if(r-l>MAXW){const c=(l+r)/2;l=c-MAXW/2;r=c+MAXW/2}
     T.fx.push({x:(l+r)/2,y:topY()+70,txt:T.streak>=2?'PERFEKT x'+T.streak+'!':'PERFEKT!',life:60});
     snd(1000,.08);setTimeout(()=>snd(1500,.12),80);
   }else{
-    T.streak=0;
+    T.streak=0;buzz(18);
     if(b.x<l)T.debris.push({x:b.x,w:l-b.x,y:b.y,vy:0,vx:-1.5,rot:0,vr:-.06});
     if(b.x+b.w>r)T.debris.push({x:r,w:b.x+b.w-r,y:b.y,vy:0,vx:1.5,rot:0,vr:.06});
     snd(260,.12,'triangle',.1);
@@ -675,12 +689,12 @@ function greset(){
     obs:[],next:120,fx:[],debris:[]};
 }
 greset();
-function gjump(){if(mode!=='gift'||G.state!=='run'||G.p.z>0||G.p.stun>0)return;G.p.vz=8.5;snd(700,.1,'triangle')}
+function gjump(){if(mode!=='gift'||G.state!=='run'||G.p.z>0||G.p.stun>0)return;G.p.vz=8.5;buzz(6);snd(700,.1,'triangle')}
 function ghit(){
   const p=G.p;if(p.stun>0)return;
   for(let i=0;i<p.carry;i++)G.debris.push({x:p.x,y:GG-60-i*16,vx:(Math.random()-.5)*6,vy:-4-Math.random()*3,c:GCOL[(p.score+i)%6],rot:0});
   if(p.carry)G.fx.push({x:p.x,y:GG-110,txt:'Oh nein!',life:50});
-  p.carry=0;p.stun=50;p.pickT=0;snd(120,.3,'sawtooth',.1);
+  p.carry=0;p.stun=50;p.pickT=0;buzz(45);snd(120,.3,'sawtooth',.1);
 }
 function whit(){
   const o=G.o;if(o.stun>0)return;
@@ -691,7 +705,7 @@ function whit(){
 function gupdate(dt){
   G.t+=dt;
   for(const s of snow){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=Math.random()*W}}
-  if(G.state==='count'){const b=Math.ceil(G.count);G.count-=dt/60;if(Math.ceil(G.count)!==b&&G.count>0)snd(440,.15);if(G.count<=0){G.state='run';snd(880,.3)}return}
+  if(G.state==='count'){const b=Math.ceil(G.count);G.count-=dt/60;if(Math.ceil(G.count)!==b&&G.count>0)snd(440,.15);if(G.count<=0){G.state='run';snd(880,.3);buzz(25)}return}
   if(G.state!=='run')return;
   const p=G.p,o=G.o;
   G.left-=dt;
@@ -701,8 +715,8 @@ function gupdate(dt){
   let mv=0;if(p.stun<=0){if(held.l)mv-=1;if(held.r)mv+=1}
   if(mv){p.x=Math.max(30,Math.min(370,p.x+mv*sp*dt));p.dir=mv;p.walk+=dt}
   if(p.z>0||p.vz>0){p.z+=p.vz*dt;p.vz-=.5*dt;if(p.z<=0){p.z=0;p.vz=0}}
-  if(p.x<LZ&&p.carry<MAXC&&p.stun<=0&&p.z===0){p.pickT+=dt;if(p.pickT>10){p.carry++;p.pickT=0;snd(900+p.carry*150,.07)}}else p.pickT=0;
-  if(p.x>RZ&&p.carry>0){const n=p.carry+(p.carry===MAXC?1:0);p.score+=n;G.fx.push({x:p.x,y:GG-120,txt:p.carry===MAXC?'+'+n+' Bonus!':'+'+n,life:55});p.carry=0;snd(1200,.08);setTimeout(()=>snd(1600,.12),90)}
+  if(p.x<LZ&&p.carry<MAXC&&p.stun<=0&&p.z===0){p.pickT+=dt;if(p.pickT>10){p.carry++;p.pickT=0;buzz(8);snd(900+p.carry*150,.07)}}else p.pickT=0;
+  if(p.x>RZ&&p.carry>0){const n=p.carry+(p.carry===MAXC?1:0);p.score+=n;buzz([15,40,15]);G.fx.push({x:p.x,y:GG-120,txt:p.carry===MAXC?'+'+n+' Bonus!':'+'+n,life:55});p.carry=0;snd(1200,.08);setTimeout(()=>snd(1600,.12),90)}
   // Gegner: Wichtel Willi (Computer) oder die Freundin
   if(!MP.on){
     const osp=2.45-.35*o.carry;
@@ -738,7 +752,7 @@ function gupdate(dt){
   for(const d of G.debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=.35*dt;d.rot+=.1*dt}
   G.debris=G.debris.filter(d=>d.y<H+30);
   for(const f of G.fx){f.y-=.7*dt;f.life-=dt}G.fx=G.fx.filter(f=>f.life>0);
-  if(G.left<=0){G.left=0;G.state='over';snd(660,.15);setTimeout(()=>snd(990,.3),160);if(MP.on)mpSend({t:'g',pid:MP.me,x:p.x,z:0,carry:0,score:p.score,dir:p.dir,over:true});setTimeout(gover,900)}
+  if(G.left<=0){G.left=0;G.state='over';buzz([30,60,30,60,60]);snd(660,.15);setTimeout(()=>snd(990,.3),160);if(MP.on)mpSend({t:'g',pid:MP.me,x:p.x,z:0,carry:0,score:p.score,dir:p.dir,over:true});setTimeout(gover,900)}
 }
 function gover(){
   if(mode!=='gift')return;
@@ -849,7 +863,7 @@ function lspawn(){
 function lupdate(dt){
   L.t+=dt;
   for(const s of snow){s.y-=s.v*dt*.6;if(s.y<0){s.y=H;s.x=Math.random()*W}}
-  if(L.state==='count'){const b=Math.ceil(L.count);L.count-=dt/60;if(Math.ceil(L.count)!==b&&L.count>0)snd(440,.15);if(L.count<=0){L.state='run';snd(880,.3)}return}
+  if(L.state==='count'){const b=Math.ceil(L.count);L.count-=dt/60;if(Math.ceil(L.count)!==b&&L.count>0)snd(440,.15);if(L.count<=0){L.state='run';snd(880,.3);buzz(25)}return}
   if(L.state!=='run'&&L.state!=='done')return;
   const p=L.p;
   let target=Math.min(8.4,5+L.t/120);
@@ -859,7 +873,7 @@ function lupdate(dt){
   p.v+=(target-p.v)*.05*dt;p.d+=p.v*dt;
   const steer=p.crash>0||L.state!=='run'?0:(held.r?1:0)-(held.l?1:0);
   p.vx+=(steer*4.8-p.vx)*.2*dt;p.x=Math.max(28,Math.min(372,p.x+p.vx*dt));
-  if(p.z>0||p.vz>0){p.z+=p.vz*dt;p.vz-=.28*dt;if(p.z<=0){p.z=0;p.vz=0;snd(160,.08,'triangle')}}
+  if(p.z>0||p.vz>0){p.z+=p.vz*dt;p.vz-=.28*dt;if(p.z<=0){p.z=0;p.vz=0;snd(160,.08,'triangle');buzz(12)}}
   L.trail.push({x:p.x,d:p.d,z:p.z});if(L.trail.length>40)L.trail.shift();
   for(const c of L.cpu){
     c.v+=((c.base+Math.sin(L.t*.012+c.ph)*.6)-c.v)*.04*dt;if(L.t<200)c.v=Math.min(c.v,5+L.t/120);
@@ -872,14 +886,14 @@ function lupdate(dt){
     for(const o of L.objs){
       if(o.hit||Math.abs(o.d-p.d)>18)continue;
       const dx=Math.abs(o.x-p.x);
-      if(o.t==='tree'&&dx<22&&p.z<12&&p.crash<=0&&p.boost<=0){o.hit=1;p.crash=60;p.v=.5;snd(110,.3,'sawtooth',.1);L.fx.push({x:p.x,d:p.d,txt:'Bumm!',life:50})}
-      else if(o.t==='ramp'&&dx<30&&p.z===0){o.hit=1;p.vz=6.5;snd(500,.25,'triangle');L.fx.push({x:p.x,d:p.d,txt:'Hui!',life:45})}
-      else if(o.t==='star'&&dx<22){o.hit=1;p.coins++;snd(1200,.08,'square',.05)}
-      else if(o.t==='cane'&&dx<22){o.hit=1;p.boost=150;snd(300,.3,'sawtooth');L.fx.push({x:p.x,d:p.d,txt:'TURBO!',life:55})}
+      if(o.t==='tree'&&dx<22&&p.z<12&&p.crash<=0&&p.boost<=0){o.hit=1;p.crash=60;p.v=.5;buzz(55);snd(110,.3,'sawtooth',.1);L.fx.push({x:p.x,d:p.d,txt:'Bumm!',life:50})}
+      else if(o.t==='ramp'&&dx<30&&p.z===0){o.hit=1;p.vz=6.5;buzz(15);snd(500,.25,'triangle');L.fx.push({x:p.x,d:p.d,txt:'Hui!',life:45})}
+      else if(o.t==='star'&&dx<22){o.hit=1;p.coins++;buzz(8);snd(1200,.08,'square',.05)}
+      else if(o.t==='cane'&&dx<22){o.hit=1;p.boost=150;buzz([15,40,15]);snd(300,.3,'sawtooth');L.fx.push({x:p.x,d:p.d,txt:'TURBO!',life:55})}
     }
     L.objs=L.objs.filter(o=>o.d>p.d-SY-60);
     if(p.d>=SLRACE){
-      L.state='done';
+      L.state='done';buzz([30,60,30,60,60]);
       L.place=1+L.cpu.filter(c=>c.d>=SLRACE).length+(MP.on?others().filter(o=>o.sl.fin).length:0);
       if(MP.on)mpSend({t:'l',pid:MP.me,d:SLRACE,x:p.x,z:0,coins:p.coins,fin:true,place:L.place});
       snd(660,.15);setTimeout(()=>snd(880,.15),150);setTimeout(()=>snd(1320,.3),300);
@@ -984,10 +998,9 @@ for(const [id,k] of [['gl','l'],['gr','r'],['sl','l'],['sr','r']]){const b=$(id)
   b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=false});}
 $('gj').addEventListener('pointerdown',e=>{e.preventDefault();gjump()});
-$('bl').onclick=()=>move(-1);
-$('br').onclick=()=>move(1);
-$('bj').onclick=()=>jump();
-$('bd').onclick=()=>drop();
+// sofort beim Antippen reagieren (nicht erst beim Loslassen)
+for(const [id,fn] of [['bl',()=>move(-1)],['br',()=>move(1)],['bj',()=>jump()],['bd',()=>drop()]])
+  $(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 let tx=0,ty=0;
 cv.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;if(mode==='stack')drop();
   if(mode==='gift'){const r=cv.getBoundingClientRect();if(e.clientY<r.top+r.height*.45)gjump();else held[e.clientX<r.left+r.width/2?'l':'r']=true}
@@ -1034,6 +1047,9 @@ $('again').onclick=()=>{
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{const solo=!MP.on&&b.closest('#end');mpClose();setMode('menu');reset();screens(solo?'solo':'menu')};
 for(const b of document.querySelectorAll('[data-solo]'))b.onclick=()=>{setMode('menu');reset();screens('solo')};
 $('mSolo').onclick=()=>screens('solo');
+const vibLabel=()=>{$('vibBtn').textContent='📳 Vibration: '+(vibOn?'an':'aus')};
+if(canVib){$('vibBtn').hidden=false;vibLabel()}
+$('vibBtn').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem('spiele-vibration',vibOn?'an':'aus')}catch(e){}vibLabel();buzz(30)};
 
 /* =================== ZUSAMMEN SPIELEN (bis zu 4, übers Internet) =================== */
 // Wer zuerst das Geheimwort eintippt, wird "Gastgeberin" (host). Alle anderen verbinden sich mit ihr,
