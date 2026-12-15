@@ -4,6 +4,7 @@ Zwei Browser-Spiele, zusammen mit Claude programmiert:
 
 - **Wettrennen**: Lauf gegen Fuchs, Hase und Bär, sammle Münzen und Blitze, spring über Hürden und weich Pfützen aus.
 - **Heuballen-Turm**: Lass schwebende Heuballen im richtigen Moment fallen und bau einen Turm, so hoch du kannst.
+- **Geschenke-Lauf**: Hol links die Geschenke unterm Weihnachtsbaum und trag sie rechts zum Haus. Spring über Schneebälle und weich Eiszapfen aus. Wer nach 3 Minuten mehr Geschenke hat, gewinnt (allein gegen Wichtel Willi).
 - **Zu zweit spielen**: Beide denken sich ein gemeinsames Geheimwort aus (z. B. `EINHORN7`), tippen es ein und drücken „Verbinden“. Wer zuerst da ist, wartet, und die Zweite wird automatisch verbunden. Das klappt übers Internet, auch an verschiedenen Orten.
 
 ## Spielen

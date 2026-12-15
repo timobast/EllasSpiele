@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ellas Spiele</title>
-<meta name="claude:search" content="Zwei bunte Kinderspiele im Browser. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Endless Runner und Stapelspiel.">
+<meta name="claude:search" content="Drei bunte Kinderspiele im Browser. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Auch zu zweit übers Internet spielbar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ button.ghost{background:transparent;color:#fff;box-shadow:none;text-decoration:u
 .pick button{background:#fff;color:#123;box-shadow:0 5px 0 #9ab;font-size:16px;padding:6px 12px}
 .pick button.on{background:var(--acc);box-shadow:0 5px 0 #c49a00}
 .games{display:grid;gap:14px;width:100%;max-width:300px}
+.pad button{user-select:none;-webkit-user-select:none;touch-action:none}
 .games button{display:flex;align-items:center;gap:12px;text-align:left;font-size:22px;padding:14px 18px}
 .games button span{font-size:40px;line-height:1}
 .games small{display:block;font-size:14px;font-weight:500}
@@ -57,6 +58,7 @@ input:focus-visible{outline:3px solid var(--acc)}
     <div class="games">
       <button id="mRace"><span>🏃‍♀️</span><div>Wettrennen<small>Renn, sammle und weich aus</small></div></button>
       <button id="mStack"><span>🌾</span><div>Heuballen-Turm<small>Stapel so hoch du kannst</small></div></button>
+      <button id="mGift"><span>🎁</span><div>Geschenke-Lauf<small>Trag die Geschenke zum Haus</small></div></button>
       <button id="mMulti"><span>👯</span><div>Zu zweit spielen<small>Mit deiner Freundin übers Internet</small></div></button>
     </div>
   </div>
@@ -78,6 +80,15 @@ input:focus-visible{outline:3px solid var(--acc)}
     <button id="sgo">Los geht's!</button>
     <button class="ghost" data-menu>Zurück zum Menü</button>
   </div>
+  <div class="screen" id="gstart" hidden>
+    <div class="big">🎁</div>
+    <h2>Geschenke-Lauf</h2>
+    <p>Hol links die Geschenke und trag sie rechts zum Haus. Spring über Schneebälle und weich Eiszapfen aus! Wer nach 3 Minuten mehr Geschenke hat, gewinnt.</p>
+    <p><b>Wer trägt die Geschenke?</b></p>
+    <div class="pick" id="gpick"></div>
+    <button id="ggo">Los geht's!</button>
+    <button class="ghost" data-menu>Zurück zum Menü</button>
+  </div>
   <div class="screen" id="mp" hidden>
     <div class="big">👯</div>
     <h2>Zu zweit spielen</h2>
@@ -97,6 +108,7 @@ input:focus-visible{outline:3px solid var(--acc)}
     <div class="games">
       <button id="pRace"><span>🏃‍♀️</span><div>Wettrennen<small>Wer ist zuerst im Ziel?</small></div></button>
       <button id="pStack"><span>🌾</span><div>Heuballen-Turm<small>Wer baut höher?</small></div></button>
+      <button id="pGift"><span>🎁</span><div>Geschenke-Lauf<small>Wer trägt mehr Geschenke?</small></div></button>
     </div>
     <button class="ghost" data-menu>Verbindung beenden</button>
   </div>
@@ -112,6 +124,11 @@ input:focus-visible{outline:3px solid var(--acc)}
   <button id="bl" aria-label="Nach links">◀</button>
   <button id="bj" aria-label="Springen">⤒</button>
   <button id="br" aria-label="Nach rechts">▶</button>
+</div>
+<div class="pad" id="pad3" hidden>
+  <button id="gl" aria-label="Nach links">◀</button>
+  <button id="gj" aria-label="Springen">⤒</button>
+  <button id="gr" aria-label="Nach rechts">▶</button>
 </div>
 <div class="pad" id="pad2" hidden>
   <button id="bd">⬇ Fallen lassen</button>
@@ -531,35 +548,43 @@ function drawBale(x,y,w,rot){
   g.restore();
 }
 
-function drawFig(f){
-  const X=f.x,Y=sy(f.y);
-  const bob=f.air?0:Math.sin(T.t*.15)*1.5;
+function drawFig(f){drawChar(schar,f.x,sy(f.y),f.air,f.sad,T.t)}
+// Zeichnet Pferd, Weihnachtsmann oder Rentier; X,Y = Mitte der Füße
+function drawChar(kind,X,Y,air,sad,t){
+  const bob=air?0:Math.sin(t*.15)*1.5;
   g.save();g.translate(X,Y+bob);
-  if(T.state==='miss'||T.state==='over'){}
-  const dir=1;
-  if(schar==='santa'){
+  if(kind==='elf'){
+    g.fillStyle='#166534';g.fillRect(-9,-12,7,12);g.fillRect(2,-12,7,12);
+    g.fillStyle='#dc2626';g.beginPath();g.moveTo(-12,-12);g.lineTo(-11,-12);g.lineTo(-14,-14);g.fill();
+    g.fillStyle='#16a34a';g.beginPath();g.roundRect(-13,-40,26,30,8);g.fill();
+    g.fillStyle='#facc15';g.fillRect(-13,-22,26,4);
+    g.fillStyle='#f1c7a1';g.beginPath();g.arc(0,-50,10,0,7);g.fill();
+    g.beginPath();g.moveTo(-9,-52);g.lineTo(-16,-58);g.lineTo(-8,-47);g.fill();g.beginPath();g.moveTo(9,-52);g.lineTo(16,-58);g.lineTo(8,-47);g.fill();
+    g.fillStyle='#111';g.fillRect(-4,-53,2,3);g.fillRect(3,-53,2,3);
+    g.fillStyle='#dc2626';g.beginPath();g.moveTo(-10,-57);g.lineTo(10,-57);g.lineTo(14,-78);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(14,-78,3.5,0,7);g.fill();
+  }else if(kind==='santa'){
     // Weihnachtsmann
     g.fillStyle='#111';g.fillRect(-12,-12,9,12);g.fillRect(3,-12,9,12);
     g.fillStyle='#dc2626';g.beginPath();g.roundRect(-16,-46,32,36,10);g.fill();
     g.fillStyle='#111';g.fillRect(-16,-24,32,6);g.fillStyle='#facc15';g.fillRect(-4,-25,8,8);
-    g.fillStyle='#dc2626';const arm=f.air?-14:0;
-    g.save();g.translate(-16,-40);g.rotate(f.air?-2.4:.3);g.fillRect(-4,0,8,18);g.restore();
-    g.save();g.translate(16,-40);g.rotate(f.air?2.4:-.3);g.fillRect(-4,0,8,18);g.restore();
+    g.fillStyle='#dc2626';const arm=air?-14:0;
+    g.save();g.translate(-16,-40);g.rotate(air?-2.4:.3);g.fillRect(-4,0,8,18);g.restore();
+    g.save();g.translate(16,-40);g.rotate(air?2.4:-.3);g.fillRect(-4,0,8,18);g.restore();
     g.fillStyle='#f1c7a1';g.beginPath();g.arc(0,-56,11,0,7);g.fill();
     g.fillStyle='#fff';g.beginPath();g.moveTo(-12,-56);g.quadraticCurveTo(0,-30,12,-56);g.fill();
     g.fillStyle='#111';g.fillRect(-5,-60,3,3);g.fillRect(3,-60,3,3);
-    g.fillStyle=f.sad?'#111':'#e11d48';g.fillRect(-1,-57,3,3);
+    g.fillStyle=sad?'#111':'#e11d48';g.fillRect(-1,-57,3,3);
     g.fillStyle='#dc2626';g.beginPath();g.moveTo(-12,-64);g.lineTo(14,-64);g.lineTo(18,-82);g.fill();
     g.fillStyle='#fff';g.fillRect(-13,-67,27,5);g.beginPath();g.arc(19,-82,4,0,7);g.fill();
   }else{
-    const deer=schar==='deer';
+    const deer=kind==='deer';
     const body=deer?'#8b5a2b':'#f5f5f4',dark=deer?'#5b3a1e':'#a8a29e',mane=deer?'#f5f5f4':'#7c2d12';
-    const legA=f.air?.5:0;
+    const legA=air?.5:0;
     g.fillStyle=dark;
     for(const [lx,a] of [[-20,-legA],[-12,legA],[12,-legA],[20,legA]]){g.save();g.translate(lx,-22);g.rotate(a);g.fillRect(-3,0,6,22);g.fillStyle='#292524';g.fillRect(-3,18,6,4);g.fillStyle=dark;g.restore()}
     g.fillStyle=body;g.beginPath();g.ellipse(0,-30,27,13,0,0,7);g.fill();
     // Schweif
-    g.fillStyle=mane;g.beginPath();g.ellipse(-28,-26,5,12,.5+Math.sin(T.t*.1)*.2,0,7);g.fill();
+    g.fillStyle=mane;g.beginPath();g.ellipse(-28,-26,5,12,.5+Math.sin(t*.1)*.2,0,7);g.fill();
     // Hals + Kopf
     g.fillStyle=body;g.save();g.translate(18,-36);g.rotate(-.6);g.fillRect(-6,-26,13,28);g.restore();
     g.beginPath();g.ellipse(30,-58,13,8,.35,0,7);g.fill();
@@ -570,13 +595,13 @@ function drawFig(f){
       g.strokeStyle='#d6b48a';g.lineWidth=3;g.lineCap='round';
       g.beginPath();g.moveTo(22,-64);g.lineTo(18,-80);g.lineTo(12,-86);g.moveTo(19,-76);g.lineTo(26,-84);g.moveTo(26,-64);g.lineTo(28,-80);g.lineTo(34,-86);g.stroke();
       g.fillStyle='#ef4444';g.beginPath();g.arc(42,-54,4,0,7);g.fill();
-      g.fillStyle='rgba(239,68,68,.3)';g.beginPath();g.arc(42,-54,8+Math.sin(T.t*.2)*2,0,7);g.fill();
+      g.fillStyle='rgba(239,68,68,.3)';g.beginPath();g.arc(42,-54,8+Math.sin(t*.2)*2,0,7);g.fill();
     }else{
       g.fillStyle='#a8a29e';g.beginPath();g.arc(40,-54,2,0,7);g.fill();
       g.fillStyle='#dc2626';g.fillRect(-6,-44,14,4); // Weihnachts-Schal
       g.fillStyle='#16a34a';g.fillRect(-2,-44,3,4);
     }
-    if(f.sad){g.fillStyle='#38bdf8';g.beginPath();g.arc(30,-54,2.5,0,7);g.fill()}
+    if(sad){g.fillStyle='#38bdf8';g.beginPath();g.arc(30,-54,2.5,0,7);g.fill()}
   }
   g.restore();
 }
@@ -610,23 +635,181 @@ function sdraw(){
   if(T.state==='play'&&T.bales.length===1&&T.cur)txt('Tippen zum Fallenlassen!',200,150,24);
 }
 
+/* =================== SPIEL 3: GESCHENKE-LAUF =================== */
+const GG=520,LZ=80,RZ=320,GTIME=180*60,MAXC=3; // 3 Minuten
+const GCOL=['#ef4444','#22c55e','#3b82f6','#a855f7','#f59e0b','#ec4899'];
+let gchar='santa',gbest=0;
+try{gbest=+localStorage.getItem('geschenke-best')||0}catch(e){}
+const gpick=$('gpick');
+gpick.innerHTML=CHARS.map((c,i)=>`<button data-k="${c.k}" class="${c.k==='santa'?'on':''}">${c.n}</button>`).join('');
+gpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;gchar=b.dataset.k;[...gpick.children].forEach(x=>x.classList.toggle('on',x===b));};
+const held={l:false,r:false};
+let G;
+function greset(){
+  G={state:'wait',t:0,count:3.5,left:GTIME,
+    p:{x:120,z:0,vz:0,carry:0,score:0,stun:0,dir:1,pickT:0,walk:0},
+    o:{x:120,tx:120,z:0,carry:0,score:0,dir:1,walk:0,mode:'left',want:3,pickT:0,over:false},
+    obs:[],next:120,fx:[],debris:[]};
+}
+greset();
+function gjump(){if(mode!=='gift'||G.state!=='run'||G.p.z>0||G.p.stun>0)return;G.p.vz=8.5;snd(700,.1,'triangle')}
+function ghit(){
+  const p=G.p;if(p.stun>0)return;
+  for(let i=0;i<p.carry;i++)G.debris.push({x:p.x,y:GG-60-i*16,vx:(Math.random()-.5)*6,vy:-4-Math.random()*3,c:GCOL[(p.score+i)%6],rot:0});
+  if(p.carry)G.fx.push({x:p.x,y:GG-110,txt:'Oh nein!',life:50});
+  p.carry=0;p.stun=50;p.pickT=0;snd(120,.3,'sawtooth',.1);
+}
+function gupdate(dt){
+  G.t+=dt;
+  for(const s of snow){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=Math.random()*W}}
+  if(G.state==='count'){const b=Math.ceil(G.count);G.count-=dt/60;if(Math.ceil(G.count)!==b&&G.count>0)snd(440,.15);if(G.count<=0){G.state='run';snd(880,.3)}return}
+  if(G.state!=='run')return;
+  const p=G.p,o=G.o;
+  G.left-=dt;
+  // Spielerin
+  if(p.stun>0)p.stun-=dt;
+  const sp=3.6-.5*p.carry;
+  let mv=0;if(p.stun<=0){if(held.l)mv-=1;if(held.r)mv+=1}
+  if(mv){p.x=Math.max(30,Math.min(370,p.x+mv*sp*dt));p.dir=mv;p.walk+=dt}
+  if(p.z>0||p.vz>0){p.z+=p.vz*dt;p.vz-=.5*dt;if(p.z<=0){p.z=0;p.vz=0}}
+  if(p.x<LZ&&p.carry<MAXC&&p.stun<=0&&p.z===0){p.pickT+=dt;if(p.pickT>10){p.carry++;p.pickT=0;snd(900+p.carry*150,.07)}}else p.pickT=0;
+  if(p.x>RZ&&p.carry>0){const n=p.carry+(p.carry===MAXC?1:0);p.score+=n;G.fx.push({x:p.x,y:GG-120,txt:p.carry===MAXC?'+'+n+' Bonus!':'+'+n,life:55});p.carry=0;snd(1200,.08);setTimeout(()=>snd(1600,.12),90)}
+  // Gegner: Wichtel Willi (Computer) oder die Freundin
+  if(!MP.on){
+    const osp=2.05-.35*o.carry;
+    if(o.mode==='left'){o.x-=osp*dt;o.dir=-1;o.walk+=dt;if(o.x<LZ-20){o.mode='pick';o.want=rng()<.4?3:2}}
+    else if(o.mode==='pick'){o.pickT+=dt;if(o.pickT>22){o.pickT=0;o.carry++;if(o.carry>=o.want)o.mode='right'}}
+    else{o.x+=osp*dt;o.dir=1;o.walk+=dt;if(o.x>RZ+20){o.score+=o.carry;o.carry=0;o.mode='left'}}
+  }else{const nx=o.x+(o.tx-o.x)*.25*dt;if(Math.abs(nx-o.x)>.3){o.dir=nx>o.x?1:-1;o.walk+=dt}o.x=nx}
+  // Hindernisse
+  G.next-=dt;
+  if(G.next<=0){
+    if(rng()<.6){const fromL=rng()<.5;G.obs.push({t:'ball',x:fromL?-20:420,vx:(fromL?1:-1)*(2.4+rng()*1.6),r:14,rot:0})}
+    else G.obs.push({t:'ice',x:Math.max(LZ+25,Math.min(RZ-25,p.x+(rng()-.5)*120)),y:-20,warn:55}); // nicht bei Baum und Haus
+    G.next=80+rng()*80-Math.min(35,(GTIME-G.left)/300);
+  }
+  for(const b of G.obs){
+    if(b.t==='ball'){b.x+=b.vx*dt;b.rot+=b.vx*.05*dt;if(!b.hit&&Math.abs(b.x-p.x)<b.r+12&&p.z<b.r+8){b.hit=1;ghit()}}
+    else{if(b.warn>0)b.warn-=dt;else{b.y+=11*dt;if(b.y>=GG-8&&!b.done){b.done=1;if(Math.abs(b.x-p.x)<22)ghit();for(let i=0;i<5;i++)G.fx.push({x:b.x+(i-2)*6,y:GG-6,txt:'✦',life:18})}}}
+  }
+  G.obs=G.obs.filter(b=>b.t==='ball'?b.x>-60&&b.x<460:!b.done);
+  for(const d of G.debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=.35*dt;d.rot+=.1*dt}
+  G.debris=G.debris.filter(d=>d.y<H+30);
+  for(const f of G.fx){f.y-=.7*dt;f.life-=dt}G.fx=G.fx.filter(f=>f.life>0);
+  if(G.left<=0){G.left=0;G.state='over';snd(660,.15);setTimeout(()=>snd(990,.3),160);if(MP.on)mpSend({t:'g',x:p.x,z:0,carry:0,score:p.score,dir:p.dir,over:true});setTimeout(gover,900)}
+}
+function gover(){
+  if(mode!=='gift')return;
+  const me=G.p.score,ot=G.o.score,nm=MP.on?MP.fname:'Willi';
+  const rec=me>gbest;if(rec){gbest=me;try{localStorage.setItem('geschenke-best',gbest)}catch(e){}}
+  const win=me>ot,tie=me===ot;
+  showEnd(win?'🏆':tie?'🤝':'🎁',win?'Du hast gewonnen!':tie?'Unentschieden!':nm+' hat gewonnen!',
+    `Du: ${me} Geschenke · ${nm}: ${ot}${rec?' · Neuer Rekord!':' · Rekord: '+gbest}`);
+  if(MP.on)mpEndText();
+}
+function present(x,y,s,c,rot){
+  g.save();g.translate(x,y);if(rot)g.rotate(rot);
+  g.fillStyle=c;g.fillRect(-s/2,-s,s,s);
+  g.fillStyle='#fde68a';g.fillRect(-2,-s,4,s);g.fillRect(-s/2,-s/2-2,s,4);
+  g.beginPath();g.ellipse(-4,-s-3,5,3,-.5,0,7);g.ellipse(4,-s-3,5,3,.5,0,7);g.fill();
+  g.restore();
+}
+function gdraw(){
+  const gr=g.createLinearGradient(0,0,0,GG);gr.addColorStop(0,'#14134a');gr.addColorStop(1,'#5b4bc4');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff';for(let i=0;i<40;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(G.t*.03+i));g.fillRect((i*97)%W,(i*61)%300,2,2)}g.globalAlpha=1;
+  g.fillStyle='#fef3c7';g.beginPath();g.arc(200,110,32,0,7);g.fill();
+  // Huegel
+  g.fillStyle='#c7d7f5';g.beginPath();g.moveTo(0,GG-90);g.quadraticCurveTo(140,GG-170,260,GG-100);g.quadraticCurveTo(340,GG-140,400,GG-110);g.lineTo(400,GG);g.lineTo(0,GG);g.fill();
+  // Weihnachtsbaum links
+  const tx=48;
+  g.fillStyle='#5b3a1e';g.fillRect(tx-6,GG-30,12,30);
+  g.fillStyle='#15803d';for(let i=0;i<4;i++){g.beginPath();g.moveTo(tx,GG-200+i*35);g.lineTo(tx-(26+i*10),GG-140+i*35);g.lineTo(tx+(26+i*10),GG-140+i*35);g.fill()}
+  for(let i=0;i<10;i++){g.fillStyle=GCOL[(i+Math.floor(G.t/20))%6];g.beginPath();g.arc(tx+Math.sin(i*2.3)*(10+i*3),GG-170+i*13,3.5,0,7);g.fill()}
+  g.fillStyle='#facc15';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?5:12;g.lineTo(tx+Math.cos(a)*r,GG-205+Math.sin(a)*r)}g.fill();
+  // Haus rechts
+  const hx=318,hw=82;
+  g.fillStyle='#9a3412';g.fillRect(hx,GG-120,hw,120);
+  g.fillStyle='#e5e7eb';g.beginPath();g.moveTo(hx-10,GG-118);g.lineTo(hx+hw/2+8,GG-180);g.lineTo(hx+hw+10,GG-118);g.fill();
+  g.fillStyle='#7c2d12';g.fillRect(hx+54,GG-188,16,40);g.fillStyle='#fff';g.fillRect(hx+51,GG-192,22,7);
+  g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<3;i++){g.beginPath();g.arc(hx+62+Math.sin(G.t*.03+i)*6,GG-205-i*18-(G.t*.4%18),6+i*2,0,7);g.fill()}
+  g.fillStyle='#fde68a';g.fillRect(hx+12,GG-95,22,22);g.fillStyle='#78350f';g.fillRect(hx+46,GG-62,24,62);
+  g.strokeStyle='#16a34a';g.lineWidth=4;g.beginPath();g.arc(hx+58,GG-45,7,0,7);g.stroke();
+  // Boden
+  g.fillStyle='#fff';g.fillRect(0,GG,W,H-GG);g.fillStyle='#dbeafe';g.fillRect(0,GG,W,5);
+  // Zonen
+  g.fillStyle='rgba(250,204,21,.18)';g.fillRect(0,GG,LZ,H-GG);g.fillStyle='rgba(34,197,94,.18)';g.fillRect(RZ,GG,W-RZ,H-GG);
+  g.font='bold 14px "Baloo 2",sans-serif';g.textAlign='center';g.fillStyle='#1e3a8a';
+  g.fillText('Abholen',LZ/2,GG+28);g.fillText('Abgeben',(RZ+W)/2,GG+28);
+  // Geschenkehaufen
+  for(let i=0;i<7;i++)present(18+(i%4)*16+(i>3?8:0),GG-(i>3?18:0),16,GCOL[i%6]);
+  // abgegebene Geschenke vor dem Haus
+  for(let i=0;i<Math.min(12,G.p.score);i++)present(RZ+14+(i%6)*12,GG+60-Math.floor(i/6)*12,11,GCOL[i%6]);
+  // Hindernisse
+  for(const b of G.obs){
+    if(b.t==='ball'){g.fillStyle='rgba(0,0,0,.15)';g.beginPath();g.ellipse(b.x,GG+2,b.r,4,0,0,7);g.fill();g.fillStyle='#f8fafc';g.beginPath();g.arc(b.x,GG-b.r,b.r,0,7);g.fill();g.strokeStyle='#cbd5e1';g.lineWidth=2;g.beginPath();g.arc(b.x,GG-b.r,b.r*.6,b.rot,b.rot+2);g.stroke()}
+    else{
+      const sh=b.warn>0?1-b.warn/55:1;g.fillStyle=`rgba(30,58,138,${.15+.25*sh})`;g.beginPath();g.ellipse(b.x,GG+2,8+10*sh,4,0,0,7);g.fill();
+      if(b.warn>0&&Math.floor(b.warn/6)%2){g.fillStyle='#ef4444';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('!',b.x,GG-6)}
+      if(b.warn<=0){g.fillStyle='#bae6fd';g.beginPath();g.moveTo(b.x-8,b.y-26);g.lineTo(b.x+8,b.y-26);g.lineTo(b.x,b.y);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+    }
+  }
+  // Figuren: Gegner halb durchsichtig, dann du
+  const fig=(f,kind,ghost,name)=>{
+    g.save();if(ghost)g.globalAlpha=.55;
+    g.translate(f.x,GG-f.z);g.scale(f.dir<0?-1:1,1);
+    const step=f.walk?Math.sin(f.walk*.4)*2:0;
+    drawChar(kind,0,step>0?-step:0,f.z>0,false,G.t);
+    const top=kind==='santa'?-88:-50,ox=kind==='santa'?0:-4;
+    for(let i=0;i<f.carry;i++)present(ox,top-i*17,16,GCOL[i%6]);
+    g.restore();
+    if(name){g.save();if(ghost)g.globalAlpha=.8;g.font='bold 14px "Baloo 2",sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText(name,f.x,GG-f.z-(kind==='santa'?96:70)-f.carry*17);g.restore()}
+  };
+  fig(G.o,MP.on?(MP.fchar||'deer'):'elf',true,MP.on?MP.fname:'Willi');
+  if(!(G.p.stun>0&&Math.floor(G.t/5)%2))fig(G.p,gchar,false,'');
+  if(G.p.pickT>0){g.fillStyle='#facc15';g.fillRect(G.p.x-15,GG+8,30*G.p.pickT/10,5)}
+  for(const d of G.debris)present(d.x,d.y,14,d.c,d.rot);
+  g.fillStyle='#fff';for(const s of snow){g.globalAlpha=.8;g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}g.globalAlpha=1;
+  for(const f of G.fx){g.globalAlpha=Math.min(1,f.life/20);txt(f.txt,Math.max(75,Math.min(325,f.x)),f.y,24,'#ffd23f');g.globalAlpha=1}
+  // HUD
+  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.roundRect(8,8,384,48,14);g.fill();
+  g.font='bold 20px "Baloo 2",sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('🎁 Du: '+G.p.score,20,40);
+  g.textAlign='center';g.fillStyle=G.left<600?'#fca5a5':'#fff';const sec=Math.ceil(G.left/60);g.fillText('⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),200,40);
+  g.textAlign='right';g.fillStyle='#ffd23f';g.fillText((MP.on?MP.fname:'Willi')+': '+G.o.score,380,40);
+  if(G.state==='count'){const n=Math.ceil(G.count);txt(n>0?String(n):'LOS!',200,300,110)}
+  if(G.state==='run'&&GTIME-G.left<150){g.globalAlpha=Math.min(1,(150-(GTIME-G.left))/40);txt('Hol die Geschenke links!',200,250,26);g.globalAlpha=1}
+}
+
 /* =================== Steuerung + Menü =================== */
 addEventListener('keydown',e=>{
   if(mode==='race'){
     if(e.key==='ArrowLeft'||e.key==='a'){move(-1);e.preventDefault()}
     else if(e.key==='ArrowRight'||e.key==='d'){move(1);e.preventDefault()}
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){jump();e.preventDefault()}
+  }else if(mode==='gift'){
+    if(e.key==='ArrowLeft'||e.key==='a'){held.l=true;e.preventDefault()}
+    else if(e.key==='ArrowRight'||e.key==='d'){held.r=true;e.preventDefault()}
+    else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){gjump();e.preventDefault()}
   }else if(mode==='stack'&&(e.key===' '||e.key==='ArrowDown'||e.key==='Enter')){
     if($('sstart').hidden&&$('end').hidden){drop();e.preventDefault()}
   }
 });
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.l=false;if(e.key==='ArrowRight'||e.key==='d')held.r=false});
+addEventListener('blur',()=>{held.l=held.r=false});
+for(const [id,k] of [['gl','l'],['gr','r']]){const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=false});}
+$('gj').addEventListener('pointerdown',e=>{e.preventDefault();gjump()});
 $('bl').onclick=()=>move(-1);
 $('br').onclick=()=>move(1);
 $('bj').onclick=()=>jump();
 $('bd').onclick=()=>drop();
 let tx=0,ty=0;
-cv.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;if(mode==='stack')drop()});
+cv.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;if(mode==='stack')drop();
+  if(mode==='gift'){const r=cv.getBoundingClientRect();if(e.clientY<r.top+r.height*.45)gjump();else held[e.clientX<r.left+r.width/2?'l':'r']=true}});
+cv.addEventListener('pointercancel',()=>{held.l=held.r=false});
 cv.addEventListener('pointerup',e=>{
+  held.l=held.r=false;
   if(mode!=='race')return;
   const dx=e.clientX-tx,dy=e.clientY-ty;
   if(Math.abs(dx)<20&&Math.abs(dy)<20){const r=cv.getBoundingClientRect();move(e.clientX<r.left+r.width/2?-1:1)}
@@ -634,23 +817,26 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','start','sstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick'&&MP.on){mpSend({t:'ready'});if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}}}
+function screens(id){for(const s of ['menu','start','sstart','gstart','mp','mpPick','end'])$(s).hidden=s!==id;if(id==='mpPick'&&MP.on){mpSend({t:'ready'});if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;setTimeout(()=>hostStart(gm),300)}}}
 function showEnd(m,t,x){$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
-  $('pad').hidden=m!=='race';$('pad2').hidden=m!=='stack';
-  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':'Such dir ein Spiel aus!';
-  $('keys').textContent=m==='race'?'Tastatur: ← → zum Ausweichen, Leertaste oder ↑ zum Springen. Auf dem Handy: wischen oder Knöpfe drücken.':m==='stack'?'Tippe ins Spiel, drück den Knopf oder die Leertaste, um den Heuballen fallen zu lassen.':'';
+  $('pad').hidden=m!=='race';$('pad2').hidden=m!=='stack';$('pad3').hidden=m!=='gift';held.l=held.r=false;
+  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':m==='gift'?'Trag die Geschenke zum Haus!':'Such dir ein Spiel aus!';
+  $('keys').textContent=m==='race'?'Tastatur: ← → zum Ausweichen, Leertaste oder ↑ zum Springen. Auf dem Handy: wischen oder Knöpfe drücken.':m==='stack'?'Tippe ins Spiel, drück den Knopf oder die Leertaste, um den Heuballen fallen zu lassen.':m==='gift'?'Tastatur: ← → gedrückt halten zum Laufen, Leertaste oder ↑ zum Springen. Auf dem Handy: Knöpfe gedrückt halten.':'';
 }
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function begin(){audio();reset();S.state='count';screens(null)}
 function sbegin(){audio();sreset();T.state='play';screens(null)}
+function gbegin(){audio();rng=Math.random;greset();G.state='count';screens(null)}
 $('mRace').onclick=()=>{setMode('race');reset();screens('start')};
 $('mStack').onclick=()=>{setMode('stack');sreset();screens('sstart')};
 $('go').onclick=begin;
 $('sgo').onclick=sbegin;
+$('ggo').onclick=gbegin;
+$('mGift').onclick=()=>{setMode('gift');greset();screens('gstart')};
 $('again').onclick=()=>{
-  if(!MP.on)return mode==='race'?begin():sbegin();
+  if(!MP.on)return mode==='race'?begin():mode==='gift'?gbegin():sbegin();
   $('mpPickTitle').textContent='Nochmal mit '+MP.fname+'!';screens('mpPick');
 };
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{mpClose();setMode('menu');reset();screens('menu')};
@@ -703,20 +889,23 @@ setInterval(()=>{if(!MP.on)return;mpSend({t:'ping'});if(Date.now()-MP.lastRx>700
 function wire(c){
   MP.conn=c;
   const t=setTimeout(()=>{if(MP.conn===c&&!c.open)retry()},12000);
-  c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.fready=false;MP.pending=null;mpSend({t:'hello',name:myName(),shirt});
+  c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.fready=false;MP.pending=null;mpSend({t:'hello',name:myName(),shirt,char:gchar});
     $('mpPickTitle').textContent='Verbunden!';screens('mpPick')});
   MP.lastRx=Date.now();
   c.on('data',raw=>{MP.lastRx=Date.now();let m;try{m=JSON.parse(raw)}catch(e){return}if(m&&typeof m==='object')onMsg(m)});
   c.on('close',()=>{if(MP.conn===c)lost()});
 }
+const gameOf=g=>g==='stack'||g==='gift'?g:'race';
 const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
 function onMsg(m){
   if(m.t==='hello'){MP.fname=String(m.name||'Freundin').slice(0,12);MP.fshirt=/^#[0-9a-f]{6}$/i.test(m.shirt)&&m.shirt!==shirt?m.shirt:(shirt==='#2f8cff'?'#ff8a1f':'#2f8cff');
+    MP.fchar=['santa','horse','deer'].includes(m.char)?m.char:'deer';
     if(!$('mpPick').hidden)$('mpPickTitle').textContent='Verbunden mit '+MP.fname+'!'}
-  else if(m.t==='start'&&!MP.host){mpStart(m.game==='stack'?'stack':'race',num(m.seed,0,2**31))}
+  else if(m.t==='start'&&!MP.host){mpStart(gameOf(m.game),num(m.seed,0,2**31))}
   else if(m.t==='s'){const f=MP.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,5)}if(mode==='race'&&S.state==='over')mpEndText()}
   else if(m.t==='h'){MP.fh=num(m.h,0,9999);MP.fover=!!m.over;if(mode==='stack'&&T.state==='over')mpEndText()}
-  else if(m.t==='pick'&&MP.host){if(!$('mpPick').hidden||!$('end').hidden)hostStart(m.game==='stack'?'stack':'race');else{MP.fpending=m.game==='stack'?'stack':'race';mpSend({t:'busy'})}}
+  else if(m.t==='pick'&&MP.host){if(!$('mpPick').hidden||!$('end').hidden)hostStart(gameOf(m.game));else{MP.fpending=gameOf(m.game);mpSend({t:'busy'})}}
+  else if(m.t==='g'){const o=G.o;o.tx=num(m.x,0,400);o.z=num(m.z,0,200);o.carry=num(m.carry,0,MAXC);o.score=num(m.score,0,9999);o.over=!!m.over;if(mode==='gift'&&G.state==='over'&&!$('end').hidden)mpEndText()}
   else if(m.t==='ready'){MP.fready=true;if(MP.host&&MP.pending&&!$('mpPick').hidden)hostStart(MP.pending)}
   else if(m.t==='busy'){$('mpPickTitle').textContent=MP.fname+' spielt noch. Gleich nochmal!'}
 }
@@ -724,17 +913,22 @@ function mpStart(game,seed){
   audio();setMode(game);
   MP.f={d:0,x:200,z:0,tx:200,td:0,coins:0,fin:false,place:0,anim:0};MP.fh=0;MP.fover=false;MP.fready=false;MP.pending=null;MP.fpending=null;
   rng=seeded(seed);
-  if(game==='race'){reset();S.state='count'}else{sreset();T.state='play'}
+  if(game==='race'){reset();S.state='count'}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='play'}
   screens(null);
 }
 function hostStart(game){if(!MP.fready){MP.pending=game;$('mpPickTitle').textContent=MP.fname+' spielt noch. Es geht gleich los!';return}const seed=Math.floor(Math.random()*2**31);mpSend({t:'start',game,seed});mpStart(game,seed)}
 function pickGame(game){if(MP.host)hostStart(game);else{mpSend({t:'pick',game});$('mpPickTitle').textContent='Gleich geht\'s los…'}}
 $('pRace').onclick=()=>pickGame('race');
 $('pStack').onclick=()=>pickGame('stack');
+$('pGift').onclick=()=>pickGame('gift');
 function mpEndText(){
   let t;
   if(mode==='race'){const f=MP.f;t=f.fin?`${MP.fname}: Platz ${f.place}, ${f.coins} Münzen`:`${MP.fname} läuft noch…`;
     $('endText').textContent=`Du: Platz ${S.place}, ${S.coins} Münzen · ${t}`}
+  else if(mode==='gift'){const me=G.p.score,ot=G.o.score;t=G.o.over?(me>ot?' · Du hast gewonnen! 🎉':me<ot?` · ${MP.fname} hat gewonnen!`:' · Unentschieden!'):' (läuft noch…)';
+    $('endTitle').textContent=G.o.over?(me>ot?'Du hast gewonnen!':me<ot?MP.fname+' hat gewonnen!':'Unentschieden!'):'Zeit um!';
+    $('medal').textContent=G.o.over?(me>ot?'🏆':me<ot?'🎁':'🤝'):'⏱';
+    $('endText').textContent=`Du: ${me} · ${MP.fname}: ${ot}${t}`}
   else{const h=T.bales.length-1;t=MP.fover?(h>MP.fh?' · Du hast gewonnen! 🎉':h<MP.fh?` · ${MP.fname} hat gewonnen!`:' · Unentschieden!'):' (baut noch…)';
     $('endText').textContent=`Du: ${h} · ${MP.fname}: ${MP.fh}${t}`}
 }
@@ -742,9 +936,10 @@ function mpEndText(){
 let last=0;
 function loop(ts){
   const dt=Math.min(3,last?(ts-last)/16.67:1);last=ts;
-  if(mode==='stack'){supdate(dt);sdraw()}else{update(dt);draw()}
+  if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else{update(dt);draw()}
   if(MP.on&&++MP.tick%5===0){
     if(mode==='race'&&S.state==='run')mpSend({t:'s',d:S.p.d,x:S.p.x,z:S.p.z,coins:S.coins,fin:false});
+    if(mode==='gift'&&G.state==='run')mpSend({t:'g',x:G.p.x,z:G.p.z,carry:G.p.carry,score:G.p.score,dir:G.p.dir,over:false});
     if(mode==='stack'&&(T.state==='play'||T.state==='miss'))mpSend({t:'h',h:T.bales.length-1,over:false});
   }
   requestAnimationFrame(loop);
