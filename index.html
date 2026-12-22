@@ -77,6 +77,9 @@ input:focus-visible{outline:3px solid var(--acc)}
 .vjury{grid-column:1/-1;background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px}
 .vbtns{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 #voteUI .ghost{color:#7c2d12}
+#quit{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));z-index:50;min-height:36px;padding:2px 12px;font-size:14px;background:rgba(15,23,42,.55);color:#fff;box-shadow:none;border-radius:999px}#quit[hidden]{display:none}
+.dtop .dx{min-height:38px;min-width:38px;padding:0 8px;font-size:18px;background:#fff;color:#7c2d12;box-shadow:0 3px 0 #d6d3d1;flex:none}
+.dtop b{flex:1}
 .rtime{}#rTime[hidden]{display:none}#rTime p{margin:0}
 .tpick{display:flex;gap:8px;justify-content:center}.tpick button{background:#fff;color:#123;box-shadow:0 5px 0 #9ab;font-size:16px;padding:6px 14px}.tpick button.on{background:var(--acc);box-shadow:0 5px 0 #c49a00}.tpick button[disabled]{opacity:.85}
 /* 3D-Schneeballschlacht */
@@ -117,11 +120,12 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
 <h1>Ellas Spiele</h1>
 <p class="sub" id="sub">Such dir ein Spiel aus!</p>
 <p class="mpbar" id="mpBar" hidden></p>
+<button id="quit" hidden aria-label="Spiel beenden">✖ Beenden</button>
 <div id="wrap">
   <canvas id="c" width="400" height="640"></canvas>
   <canvas id="c3" hidden></canvas>
   <div id="drawUI" hidden>
-    <div class="dtop"><b id="dPrompt"></b><span id="dTime"></span><button id="dDone" class="dgo">✅ Fertig</button></div>
+    <div class="dtop"><button id="dExit" class="dx" aria-label="Spiel beenden">✖</button><b id="dPrompt"></b><span id="dTime"></span><button id="dDone" class="dgo">✅ Fertig</button></div>
     <canvas id="dcv" width="600" height="600"></canvas>
     <div class="dtools">
       <div id="dColors"></div>
@@ -131,7 +135,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
     </div>
   </div>
   <div id="voteUI" hidden>
-    <div class="dtop"><b id="vTitle"></b><span id="vTime"></span></div>
+    <div class="dtop"><button id="vExit" class="dx" aria-label="Spiel beenden">✖</button><b id="vTitle"></b><span id="vTime"></span></div>
     <p id="vInfo"></p>
     <div id="vGrid"></div>
     <div class="vbtns"><button id="vSend">⭐ Bewertung abschicken</button><button id="vNext" hidden>🎨 Nochmal malen</button><button class="ghost" id="vBack">Zurück zum Menü</button></div>
@@ -152,7 +156,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.6 · 22.12.2026, 15:20 Uhr</p>
+    <p class="ver">Version 2.7 · 22.12.2026, 15:35 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -1756,7 +1760,9 @@ function dJury(img){
   dShow('vote');snd(660,.15);setTimeout(()=>snd(990,.3),160);buzz([30,60,30]);
 }
 $('vNext').onclick=()=>{if(MP.on){dShow(null);pickTitle();screens('mpPick')}else dbegin()};
-$('vBack').onclick=()=>{const was=MP.on;dShow(null);mpClose();setMode('menu');reset();screens(was?'menu':'solo')};
+// raus aus dem Mal-Wettbewerb, egal in welcher Phase
+function dExit(){const was=MP.on;if(D)D.phase='off';dShow(null);mpClose();setMode('menu');reset();screens(was?'menu':'solo')}
+$('vBack').onclick=dExit;$('dExit').onclick=dExit;$('vExit').onclick=dExit;
 function dbegin(){audio();setMode('draw');screens(null);dStart(DPROMPTS[Math.floor(Math.random()*DPROMPTS.length)])}
 
 /* =================== Steuerung + Menü =================== */
@@ -2161,8 +2167,11 @@ function board(vals){
   os.forEach((o,i)=>{const y=62+4+lh*i+lh/2;g.fillStyle=o.col;g.beginPath();g.arc(264,y,6,0,7);g.fill();g.fillStyle='#fff';g.fillText(o.name+(o.pid==='h'?' 👑':''),276,y+5);g.textAlign='right';g.fillText(String(vals(o)),384,y+5);g.textAlign='left'});
 }
 
+function quitGame(){const was=MP.on;if(typeof D!=='undefined'&&D)D.phase='off';try{dShow(null)}catch(e){}mpClose();setMode('menu');reset();screens(was?'menu':'solo')}
+$('quit').onclick=quitGame;
 let last=0;
 function loop(ts){
+  {const inGame=mode!=='menu'&&mode!=='draw'&&!document.querySelector('.screen:not([hidden])');if($('quit').hidden===inGame)$('quit').hidden=!inGame}
   const dt=Math.min(3,last?(ts-last)/16.67:1);last=ts;
   if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else if(mode==='sled'){lupdate(dt);ldraw()}else if(mode==='peng'){qupdate(dt);qdraw()}else if(mode==='jump'){jupdate(dt);jdraw()}else if(mode==='snow'){sbUpdate(dt);sbRender()}else if(mode==='draw'){dUpdate(dt)}else{update(dt);draw()}
   if(MP.on)MP.tick++;
