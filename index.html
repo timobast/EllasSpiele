@@ -69,11 +69,12 @@ input:focus-visible{outline:3px solid var(--acc)}
 .drow{justify-content:center}
 #dWait{margin:0;text-align:center;font-weight:800}
 #vInfo{margin:0;text-align:center;font-size:14px}
-#vGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#vGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
 .vcard{background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
-.vcard img{width:100%;aspect-ratio:1;border-radius:8px;display:block}.vcard.mine{opacity:.75}.vcard.win{outline:4px solid #facc15}.vcard.solo{grid-column:1/-1;width:min(100%,300px);justify-self:center}
+.vcard img{width:100%;max-width:230px;margin:0 auto;aspect-ratio:1;border-radius:8px;display:block}.vcard.mine{opacity:.75}.vcard.win{outline:4px solid #facc15}.vcard.solo{grid-column:1/-1;width:min(100%,300px);justify-self:center}
 .vlab{text-align:center;font-weight:800;font-size:14px}
-.vstars{display:flex;justify-content:center;gap:2px}.vstars button{min-height:36px;min-width:0;flex:1;padding:0;font-size:22px;background:none;box-shadow:none;color:#d6d3d1}.vstars button.on{color:#f59e0b}
+.vstars{display:flex;justify-content:center;gap:0}.vstars button{min-height:46px;min-width:0;flex:1;padding:0;font-size:30px;line-height:1;background:none;box-shadow:none;color:#d6d3d1}.vstars button.on{color:#f59e0b}
+.vstars.big button{font-size:46px;min-height:60px}.vjury.me{background:#fef3c7}
 .vjury{grid-column:1/-1;background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px}
 .vbtns{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 #voteUI .ghost{color:#7c2d12}
@@ -156,7 +157,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.7 · 22.12.2026, 15:35 Uhr</p>
+    <p class="ver">Version 2.8 · 22.12.2026, 15:38 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -1718,10 +1719,11 @@ function dGallery(){if(!D||D.galSent)return;D.galSent=true;const list=Object.ent
   for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
   mpSend({t:'dg',list});dVote(list)}
 function dVote(list){
-  D.phase='vote';D.left=VTIME;D.voted=false;D.gallery=list.filter(x=>okImg(x.img));D.myVotes={};
+  $('vSend').textContent='⭐ Bewertung abschicken';D.phase='vote';D.left=VTIME;D.voted=false;D.gallery=list.filter(x=>okImg(x.img));D.myVotes={};
+  const view=[...D.gallery.filter(x=>x.pid!==MP.me),...D.gallery.filter(x=>x.pid===MP.me)]; // eigenes Bild ans Ende
   $('vTitle').textContent='Bewerte die Bilder: '+D.prompt;$('vSend').hidden=false;$('vSend').disabled=false;$('vNext').hidden=true;$('vInfo').textContent='Gib jedem Bild 1 bis 5 Sterne. Dein eigenes Bild kannst du nicht bewerten.';
   const grid=$('vGrid');grid.textContent='';
-  D.gallery.forEach((x,i)=>{const card=document.createElement('div');card.className='vcard';const im=new Image();im.src=x.img;im.alt='Bild '+(i+1);card.append(im);
+  view.forEach((x,i)=>{const card=document.createElement('div');card.className='vcard';const im=new Image();im.src=x.img;im.alt='Bild '+(i+1);card.append(im);
     const lab=document.createElement('div');lab.className='vlab';
     if(x.pid===MP.me){lab.textContent='Dein Bild';card.classList.add('mine')}
     else{lab.className='vstars';for(let n=1;n<=5;n++){const b=document.createElement('button');b.textContent='★';b.dataset.n=n;b.setAttribute('aria-label',n+' Sterne');b.onclick=()=>{if(D.voted)return;D.myVotes[x.pid]=n;[...lab.children].forEach((c,k)=>c.classList.toggle('on',k<n));buzz(6)};lab.append(b)}}
@@ -1729,6 +1731,7 @@ function dVote(list){
   dShow('vote');snd(660,.15);buzz(20);
 }
 function dVoteSend(){
+  if(D&&!MP.on&&D.phase==='self'){if(D.self)dJuryShow();return}
   if(!D||D.voted)return;D.voted=true;$('vSend').disabled=true;$('vInfo').textContent='Danke! Warte auf die anderen…';
   if(MP.host){D.votes[MP.me]=D.myVotes;dCheckVotes()}else mpSend({t:'dv',v:D.myVotes});
 }
@@ -1750,12 +1753,23 @@ function dShowResults(tot,names){
 }
 // Allein: Willi, Frosti und Flocke sind die Jury
 function dJury(img){
+  D.gallery=[{pid:'me',img}];D.phase='self';D.self=0;$('vTime').textContent='';
+  $('vTitle').textContent='⭐ Wie gefällt dir dein Bild?';$('vInfo').textContent='Thema: '+D.prompt+' · Tipp auf die Sterne!';
+  $('vSend').hidden=false;$('vSend').disabled=true;$('vSend').textContent='⭐ Meine Bewertung abgeben';$('vNext').hidden=true;
+  const grid=$('vGrid');grid.textContent='';const card=document.createElement('div');card.className='vcard solo';const im=new Image();im.src=img;card.append(im);
+  const lab=document.createElement('div');lab.className='vstars big';
+  for(let n=1;n<=5;n++){const b=document.createElement('button');b.textContent='★';b.setAttribute('aria-label',n+' Sterne');b.onclick=()=>{D.self=n;[...lab.children].forEach((c,k)=>c.classList.toggle('on',k<n));$('vSend').disabled=false;buzz(6)};lab.append(b)}
+  card.append(lab);grid.append(card);dShow('vote');snd(660,.15);
+}
+function dJuryShow(){
+  const img=D.gallery[0].img;
   const jury=[['Willi','Wunderschön!'],['Frosti','Tolle Farben!'],['Flocke','Das erkenne ich sofort!'],['Willi','Sehr kreativ!'],['Frosti','Super gemalt!'],['Flocke','Das hänge ich mir auf!']];
-  D.gallery=[{pid:'me',img}];D.phase='res';$('vTime').textContent='';
+  D.phase='res';$('vTime').textContent='';$('vSend').textContent='⭐ Bewertung abschicken';
   const picks=[0,1,2].map(i=>({n:jury[i][0],c:jury[(i+Math.floor(Math.random()*3)*3)%6][1],s:3+Math.floor(Math.random()*3)}));
   const sum=picks.reduce((a,b)=>a+b.s,0);
   $('vTitle').textContent='🎨 Die Jury hat bewertet!';$('vInfo').textContent='Thema: '+D.prompt+' · '+sum+' von 15 Sternen';$('vSend').hidden=true;$('vNext').hidden=false;
   const grid=$('vGrid');grid.textContent='';const card=document.createElement('div');card.className='vcard win solo';const im=new Image();im.src=img;card.append(im);grid.append(card);
+  {const c=document.createElement('div');c.className='vjury me';c.textContent=`Du: ${'⭐'.repeat(D.self)}`;grid.append(c)}
   for(const p of picks){const c=document.createElement('div');c.className='vjury';c.textContent=`${p.n}: ${'⭐'.repeat(p.s)} „${p.c}“`;grid.append(c)}
   dShow('vote');snd(660,.15);setTimeout(()=>snd(990,.3),160);buzz([30,60,30]);
 }
