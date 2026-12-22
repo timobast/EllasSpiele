@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ellas Spiele</title>
-<meta name="claude:search" content="Sieben bunte Kinderspiele im Browser, eines davon in 3D. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Beim Schlittenrennen saust man den Berg hinunter, vorbei an Tannen und über Schanzen. Bei der Pinguin-Rutschpartie schubst man sich auf einer schmelzenden Eisscholle ins Wasser. Mit bis zu sechs Leuten übers Internet spielbar.">
+<meta name="claude:search" content="Acht bunte Kinderspiele im Browser, eines davon in 3D, dazu ein Mal-Wettbewerb. Beim Wettrennen läuft man auf einer Stadion-Laufbahn gegen Fuchs, Hase und Bär, sammelt Münzen und Blitze und weicht Hürden und Pfützen aus. Beim Heuballen-Turm stapelt man schwebende Heuballen, auf denen ein Pferd, Weihnachtsmann oder Rentier immer höher klettert. Beim Geschenke-Lauf trägt man Geschenke zum Haus und weicht Schneebällen aus. Beim Schlittenrennen saust man den Berg hinunter, vorbei an Tannen und über Schanzen. Bei der Pinguin-Rutschpartie schubst man sich auf einer schmelzenden Eisscholle ins Wasser. Mit bis zu sechs Leuten übers Internet spielbar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +53,32 @@ input:focus-visible{outline:3px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 @media(pointer:coarse){.keys{display:none}}
 .ver{font-size:13px;opacity:.75;margin-top:6px}
+/* Mal-Wettbewerb */
+#drawUI,#voteUI{position:absolute;inset:0;background:#fff7ed;color:#3a2500;display:flex;flex-direction:column;gap:6px;padding:8px;overflow-y:auto}
+#drawUI{overflow:hidden}
+#drawUI[hidden],#voteUI[hidden],#dWait[hidden]{display:none}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:clamp(16px,4.6vw,22px);background:#fed7aa;border-radius:12px;padding:4px 12px}
+#dTime.hurry{color:#dc2626}
+#dcv{width:300px;height:300px;align-self:center;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);touch-action:none;flex:none}
+.dtools{display:flex;flex-direction:column;gap:6px}
+#dColors{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.sw{min-height:0;width:100%;padding:0;border-radius:50%;aspect-ratio:1;box-shadow:none;border:2px solid #d6d3d1}.sw.on{outline:3px solid #f97316;outline-offset:1px}
+.drow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.drow button{min-height:40px;padding:2px 10px;font-size:18px;background:#fff;box-shadow:0 3px 0 #d6d3d1;color:#3a2500}.drow button.on{background:#fde68a;box-shadow:0 3px 0 #c49a00}
+#dSizes{display:flex;gap:5px}.dtop .dgo{min-height:38px;padding:2px 12px;font-size:16px;background:#22c55e;color:#fff;box-shadow:0 4px 0 #15803d}.dtop .dgo[disabled]{opacity:.5}
+.drow{justify-content:center}
+#dWait{margin:0;text-align:center;font-weight:800}
+#vInfo{margin:0;text-align:center;font-size:14px}
+#vGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vcard{background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
+.vcard img{width:100%;aspect-ratio:1;border-radius:8px;display:block}.vcard.mine{opacity:.75}.vcard.win{outline:4px solid #facc15}.vcard.solo{grid-column:1/-1;width:min(100%,300px);justify-self:center}
+.vlab{text-align:center;font-weight:800;font-size:14px}
+.vstars{display:flex;justify-content:center;gap:2px}.vstars button{min-height:36px;min-width:0;flex:1;padding:0;font-size:22px;background:none;box-shadow:none;color:#d6d3d1}.vstars button.on{color:#f59e0b}
+.vjury{grid-column:1/-1;background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px}
+.vbtns{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+#voteUI .ghost{color:#7c2d12}
+.rtime{}#rTime[hidden]{display:none}#rTime p{margin:0}
+.tpick{display:flex;gap:8px;justify-content:center}.tpick button{background:#fff;color:#123;box-shadow:0 5px 0 #9ab;font-size:16px;padding:6px 14px}.tpick button.on{background:var(--acc);box-shadow:0 5px 0 #c49a00}.tpick button[disabled]{opacity:.85}
 /* 3D-Schneeballschlacht */
 #c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#c3[hidden],#hud3[hidden],#h3rot[hidden]{display:none}
 #hud3{position:absolute;inset:0;pointer-events:none;color:#fff;font-weight:800;text-shadow:0 2px 3px rgba(0,0,0,.45)}
@@ -94,6 +120,22 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
 <div id="wrap">
   <canvas id="c" width="400" height="640"></canvas>
   <canvas id="c3" hidden></canvas>
+  <div id="drawUI" hidden>
+    <div class="dtop"><b id="dPrompt"></b><span id="dTime"></span><button id="dDone" class="dgo">✅ Fertig</button></div>
+    <canvas id="dcv" width="600" height="600"></canvas>
+    <div class="dtools">
+      <div id="dColors"></div>
+      <div class="drow"><span id="dSizes"><button data-s="4" aria-label="Dünn">•</button><button data-s="8" aria-label="Mittel">●</button><button data-s="18" aria-label="Dick">⬤</button></span>
+        <button id="dErase" aria-label="Radiergummi">🧽</button><button id="dUndo" aria-label="Rückgängig">↩️</button><button id="dClearBtn" aria-label="Alles löschen">🗑️</button></div>
+      <p id="dWait" hidden>Warte…</p>
+    </div>
+  </div>
+  <div id="voteUI" hidden>
+    <div class="dtop"><b id="vTitle"></b><span id="vTime"></span></div>
+    <p id="vInfo"></p>
+    <div id="vGrid"></div>
+    <div class="vbtns"><button id="vSend">⭐ Bewertung abschicken</button><button id="vNext" hidden>🎨 Nochmal malen</button><button class="ghost" id="vBack">Zurück zum Menü</button></div>
+  </div>
   <div id="hud3" hidden>
     <div class="h3top"><span id="h3score"></span><span id="h3time"></span><span id="h3ammo"></span></div>
     <div id="h3board"></div>
@@ -110,7 +152,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.5 · 15.12.2026, 20:36 Uhr</p>
+    <p class="ver">Version 2.6 · 22.12.2026, 15:20 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -118,6 +160,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button id="mRace"><span>🏃‍♀️</span><div>Wettrennen<small>Renn, sammle und weich aus</small></div></button>
       <button id="mStack"><span>🌾</span><div>Heuballen-Turm<small>Stapel so hoch du kannst</small></div></button>
       <button id="mGift"><span>🎁</span><div>Geschenke-Lauf<small>Trag die Geschenke zum Haus</small></div></button>
+      <button id="mDraw"><span>🎨</span><div>Mal-Wettbewerb<small>Mal das Wort, die Jury bewertet</small></div></button>
       <button id="mSnow"><span>❄️</span><div>Schneeballschlacht 3D<small>Triff die anderen, Handy quer halten</small></div></button>
       <button id="mJump"><span>⛄</span><div>Winter-Hüpfabenteuer<small>Jump &amp; Run, Handy quer halten</small></div></button>
       <button id="mPeng"><span>🐧</span><div>Pinguin-Rutschpartie<small>Schubs die anderen ins Wasser</small></div></button>
@@ -186,6 +229,15 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
     <button id="wgo">Los geht's!</button>
     <button class="ghost" data-solo>Andere Spiele</button>
   </div>
+  <div class="screen" id="dstart" hidden>
+    <div class="big">🎨</div>
+    <h2>Mal-Wettbewerb</h2>
+    <p>Du bekommst ein Wort und malst es so schön du kannst. Danach bewertet die Jury aus Willi, Frosti und Flocke dein Bild mit Sternen!</p>
+    <p><b>Wie lange willst du malen?</b></p>
+    <div class="tpick" id="dtpick"><button data-m="1">1 Minute</button><button data-m="2">2 Minuten</button><button data-m="3">3 Minuten</button></div>
+    <button id="dgo">Los geht's!</button>
+    <button class="ghost" data-solo>Andere Spiele</button>
+  </div>
   <div class="screen" id="mp" hidden>
     <h2>Zusammen spielen</h2>
     <p><b>Dein Name:</b></p>
@@ -210,6 +262,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
     <div class="games">
       <button id="pRace"><span>🏃‍♀️</span><div>Wettrennen<small>Wer ist zuerst im Ziel?</small></div></button>
       <button id="pStack"><span>🌾</span><div>Heuballen-Turm<small>Wer baut höher?</small></div></button>
+      <button id="pDraw"><span>🎨</span><div>Mal-Wettbewerb<small>Wer malt das schönste Bild?</small></div></button>
       <button id="pSnow"><span>❄️</span><div>Schneeballschlacht 3D<small>Wer trifft am meisten?</small></div></button>
       <button id="pJump"><span>⛄</span><div>Winter-Hüpfabenteuer<small>Wer ist zuerst am Baum?</small></div></button>
       <button id="pPeng"><span>🐧</span><div>Pinguin-Rutschpartie<small>Wer bleibt als Letzte auf dem Eis?</small></div></button>
@@ -222,6 +275,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
   <div class="screen" id="mpReady" hidden>
     <h2>Gleich geht's los!</h2>
     <p class="rgame" id="readyGame"></p>
+    <div id="rTime" hidden><p><b>Malzeit</b> <span id="rTimeHint"></span></p><div class="tpick" id="rtpick"><button data-m="1">1 Min</button><button data-m="2">2 Min</button><button data-m="3">3 Min</button></div></div>
     <ul class="rlist" id="readyList"></ul>
     <button id="readyBtn">✋ Ich bin bereit!</button>
     <p>Wenn alle bereit sind, startet bei allen gleichzeitig der Countdown.</p>
@@ -1598,6 +1652,113 @@ function sbRender(){
 }
 function sbStart(){return loadThree().then(()=>{init3();sbReset();SB.state='count'}).catch(()=>{showEnd('😕','3D geht hier leider nicht','Dieser Browser kann die 3D-Grafik nicht laden.')})}
 
+/* =================== SPIEL 8: MAL-WETTBEWERB =================== */
+const DPROMPTS=['🦌 Rentier','⛄ Schneemann','🐴 Pferd','🐱 Katze','🐶 Hund','🐧 Pinguin','🎄 Weihnachtsbaum','🦄 Einhorn','🏠 Haus','🚗 Auto','🐉 Drache','🦉 Eule','🦊 Fuchs','🦔 Igel','🦋 Schmetterling','🚀 Rakete','🏰 Burg','🍦 Eis','🐘 Elefant','🦒 Giraffe','🐢 Schildkröte','🍕 Pizza','🌻 Blume','🧜‍♀️ Meerjungfrau','🎅 Weihnachtsmann','🎁 Geschenk','🦕 Dino','🐰 Hase','🐑 Schaf','🐬 Delfin','🌈 Regenbogen','🐝 Biene','🍰 Kuchen','🐸 Frosch','🦁 Löwe','🐼 Panda'];
+const DCOLS=['#111827','#ffffff','#ef4444','#f97316','#facc15','#22c55e','#0ea5e9','#2563eb','#a855f7','#ec4899','#92400e','#9ca3af'];
+const VTIME=45*60;
+let dMin=2;try{dMin=+localStorage.getItem('mal-minuten')||2}catch(e){}
+let D=null;
+const dcv=$('dcv'),dg=dcv.getContext('2d');
+function dClear(){dg.fillStyle='#fff';dg.fillRect(0,0,dcv.width,dcv.height)}
+function dStart(prompt){
+  D={phase:'draw',prompt,left:(MP.on?(MP.dmin||2):dMin)*3600,col:'#111827',size:8,erase:false,undo:[],sent:false,imgs:{},votes:{},myVotes:{},tot:null,gallery:[]};
+  dClear();$('dPrompt').textContent='Male: '+prompt;$('dWait').hidden=true;$('dDone').disabled=false;
+  dShow('draw');dTools();snd(880,.2);buzz(25);
+}
+function dShow(which){$('drawUI').hidden=which!=='draw';$('voteUI').hidden=which!=='vote';if(which==='draw')requestAnimationFrame(dFit)}
+// Malfläche so groß wie möglich, aber immer ganz sichtbar und quadratisch
+function dFit(){const ui=$('drawUI');if(ui.hidden)return;const avail=ui.clientHeight-ui.querySelector('.dtop').offsetHeight-ui.querySelector('.dtools').offsetHeight-16-12;
+  const sz=Math.max(140,Math.floor(Math.min(ui.clientWidth-16,avail)));dcv.style.width=dcv.style.height=sz+'px'}
+new ResizeObserver(dFit).observe($('drawUI'));
+function dTools(){
+  $('dColors').innerHTML=DCOLS.map(c=>`<button class="sw${!D.erase&&D.col===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join('');
+  for(const b of document.querySelectorAll('#dSizes button'))b.classList.toggle('on',+b.dataset.s===D.size);
+  $('dErase').classList.toggle('on',D.erase);
+}
+$('dColors').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;D.col=b.dataset.c;D.erase=false;dTools()};
+$('dSizes').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;D.size=+b.dataset.s;dTools()};
+$('dErase').onclick=()=>{if(!D)return;D.erase=!D.erase;dTools()};
+$('dUndo').onclick=()=>{if(!D||!D.undo.length||D.phase!=='draw')return;dg.putImageData(D.undo.pop(),0,0)};
+$('dClearBtn').onclick=()=>{if(!D||D.phase!=='draw')return;D.undo.push(dg.getImageData(0,0,dcv.width,dcv.height));if(D.undo.length>15)D.undo.shift();dClear()};
+// Malen mit Finger oder Maus
+let dLast=null,dId=null;
+const dPos=e=>{const r=dcv.getBoundingClientRect();return [(e.clientX-r.left)*dcv.width/r.width,(e.clientY-r.top)*dcv.height/r.height]};
+function dLine(a,b){dg.strokeStyle=D.erase?'#fff':D.col;dg.lineWidth=D.erase?D.size*2.5:D.size;dg.lineCap='round';dg.lineJoin='round';dg.beginPath();dg.moveTo(a[0],a[1]);dg.lineTo(b[0],b[1]);dg.stroke()}
+dcv.addEventListener('pointerdown',e=>{if(!D||D.phase!=='draw'||D.sent)return;e.preventDefault();dId=e.pointerId;try{dcv.setPointerCapture(dId)}catch(_){}
+  D.undo.push(dg.getImageData(0,0,dcv.width,dcv.height));if(D.undo.length>15)D.undo.shift();dLast=dPos(e);dLine(dLast,[dLast[0]+.1,dLast[1]+.1])});
+dcv.addEventListener('pointermove',e=>{if(e.pointerId!==dId||!dLast)return;const p=dPos(e);dLine(dLast,p);dLast=p});
+for(const ev of ['pointerup','pointercancel'])dcv.addEventListener(ev,e=>{if(e.pointerId===dId){dLast=null;dId=null}});
+function dImage(){const t=document.createElement('canvas');t.width=t.height=300;const x=t.getContext('2d');x.drawImage(dcv,0,0,300,300);return t.toDataURL('image/jpeg',.72)}
+const okImg=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')&&s.length<250000;
+// Fertig (oder Zeit um): Bild abgeben
+function dSubmit(){
+  if(!D||D.sent||D.phase!=='draw')return;D.sent=true;$('dDone').disabled=true;$('dWait').hidden=false;buzz(15);
+  const img=dImage();
+  if(!MP.on){dJury(img);return}
+  $('dWait').textContent='Super! Warte auf die anderen…';
+  if(MP.host){D.imgs[MP.me]=img;dCheck()}else mpSend({t:'di',img});
+}
+$('dDone').onclick=dSubmit;
+function dUpdate(dt){
+  if(!D)return;
+  if(D.phase==='draw'){D.left-=dt;const s=Math.max(0,Math.ceil(D.left/60));$('dTime').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('dTime').classList.toggle('hurry',s<=10);
+    if(s<=10&&s>0&&Math.ceil((D.left+dt)/60)!==s)snd(700,.06);
+    if(D.left<=0&&!D.sent)dSubmit();
+    if(MP.host&&D.left<-8*60&&!D.galSent)dGallery()}
+  else if(D.phase==='vote'){D.left-=dt;const s=Math.max(0,Math.ceil(D.left/60));$('vTime').textContent='⏱ '+s+' s';
+    if(D.left<=0&&!D.voted)dVoteSend();if(MP.host&&D.left<-6*60&&!D.resSent)dResults()}
+}
+// Gastgeberin sammelt die Bilder und schickt die Galerie an alle
+function dCheck(){if(!MP.host||!D||D.galSent||D.phase!=='draw')return;const all=['h',...others().map(o=>o.pid)];if(all.every(p=>D.imgs[p]))dGallery()}
+function dGallery(){if(!D||D.galSent)return;D.galSent=true;const list=Object.entries(D.imgs).map(([pid,img])=>({pid,img}));
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  mpSend({t:'dg',list});dVote(list)}
+function dVote(list){
+  D.phase='vote';D.left=VTIME;D.voted=false;D.gallery=list.filter(x=>okImg(x.img));D.myVotes={};
+  $('vTitle').textContent='Bewerte die Bilder: '+D.prompt;$('vSend').hidden=false;$('vSend').disabled=false;$('vNext').hidden=true;$('vInfo').textContent='Gib jedem Bild 1 bis 5 Sterne. Dein eigenes Bild kannst du nicht bewerten.';
+  const grid=$('vGrid');grid.textContent='';
+  D.gallery.forEach((x,i)=>{const card=document.createElement('div');card.className='vcard';const im=new Image();im.src=x.img;im.alt='Bild '+(i+1);card.append(im);
+    const lab=document.createElement('div');lab.className='vlab';
+    if(x.pid===MP.me){lab.textContent='Dein Bild';card.classList.add('mine')}
+    else{lab.className='vstars';for(let n=1;n<=5;n++){const b=document.createElement('button');b.textContent='★';b.dataset.n=n;b.setAttribute('aria-label',n+' Sterne');b.onclick=()=>{if(D.voted)return;D.myVotes[x.pid]=n;[...lab.children].forEach((c,k)=>c.classList.toggle('on',k<n));buzz(6)};lab.append(b)}}
+    card.append(lab);grid.append(card)});
+  dShow('vote');snd(660,.15);buzz(20);
+}
+function dVoteSend(){
+  if(!D||D.voted)return;D.voted=true;$('vSend').disabled=true;$('vInfo').textContent='Danke! Warte auf die anderen…';
+  if(MP.host){D.votes[MP.me]=D.myVotes;dCheckVotes()}else mpSend({t:'dv',v:D.myVotes});
+}
+$('vSend').onclick=dVoteSend;
+function dCheckVotes(){if(!MP.host||!D||D.resSent||D.phase!=='vote')return;const all=['h',...others().map(o=>o.pid)];if(all.every(p=>D.votes[p]))dResults()}
+function dResults(){if(!D||D.resSent)return;D.resSent=true;const tot={};for(const x of D.gallery)tot[x.pid]=0;
+  for(const [voter,v] of Object.entries(D.votes))for(const [pid,n] of Object.entries(v||{}))if(pid!==voter&&tot[pid]!=null)tot[pid]+=Math.max(1,Math.min(5,Math.round(+n)||0));
+  mpSend({t:'dr',tot});dShowResults(tot)}
+function dName(pid){return pid===MP.me?'Du':MP.others[pid]?MP.others[pid].name:'?'}
+function dShowResults(tot,names){
+  D.phase='res';$('vTime').textContent='';const list=[...D.gallery].sort((a,b)=>(tot[b.pid]||0)-(tot[a.pid]||0));const top=tot[list[0]?.pid]||0,win=list.filter(x=>(tot[x.pid]||0)===top);
+  const iWin=win.length===1&&win[0].pid===(MP.on?MP.me:'me');
+  $('vTitle').textContent=win.length>1?'🤝 Unentschieden!':iWin?'🏆 Dein Bild hat gewonnen!':'🏆 '+(names?names[win[0].pid]:dName(win[0].pid))+' hat gewonnen!';
+  $('vInfo').textContent='Thema: '+D.prompt;$('vSend').hidden=true;$('vNext').hidden=false;
+  const grid=$('vGrid');grid.textContent='';
+  list.forEach((x,i)=>{const card=document.createElement('div');card.className='vcard'+(i===0?' win':'');const im=new Image();im.src=x.img;card.append(im);
+    const lab=document.createElement('div');lab.className='vlab';lab.textContent=`${i+1}. ${names?names[x.pid]:dName(x.pid)} · ${tot[x.pid]||0} ⭐`+(i===0&&top>0?' 🏆':'');card.append(lab);grid.append(card)});
+  dShow('vote');snd(660,.15);setTimeout(()=>snd(990,.3),160);buzz([30,60,30]);
+}
+// Allein: Willi, Frosti und Flocke sind die Jury
+function dJury(img){
+  const jury=[['Willi','Wunderschön!'],['Frosti','Tolle Farben!'],['Flocke','Das erkenne ich sofort!'],['Willi','Sehr kreativ!'],['Frosti','Super gemalt!'],['Flocke','Das hänge ich mir auf!']];
+  D.gallery=[{pid:'me',img}];D.phase='res';$('vTime').textContent='';
+  const picks=[0,1,2].map(i=>({n:jury[i][0],c:jury[(i+Math.floor(Math.random()*3)*3)%6][1],s:3+Math.floor(Math.random()*3)}));
+  const sum=picks.reduce((a,b)=>a+b.s,0);
+  $('vTitle').textContent='🎨 Die Jury hat bewertet!';$('vInfo').textContent='Thema: '+D.prompt+' · '+sum+' von 15 Sternen';$('vSend').hidden=true;$('vNext').hidden=false;
+  const grid=$('vGrid');grid.textContent='';const card=document.createElement('div');card.className='vcard win solo';const im=new Image();im.src=img;card.append(im);grid.append(card);
+  for(const p of picks){const c=document.createElement('div');c.className='vjury';c.textContent=`${p.n}: ${'⭐'.repeat(p.s)} „${p.c}“`;grid.append(c)}
+  dShow('vote');snd(660,.15);setTimeout(()=>snd(990,.3),160);buzz([30,60,30]);
+}
+$('vNext').onclick=()=>{if(MP.on){dShow(null);pickTitle();screens('mpPick')}else dbegin()};
+$('vBack').onclick=()=>{const was=MP.on;dShow(null);mpClose();setMode('menu');reset();screens(was?'menu':'solo')};
+function dbegin(){audio();setMode('draw');screens(null);dStart(DPROMPTS[Math.floor(Math.random()*DPROMPTS.length)])}
+
 /* =================== Steuerung + Menü =================== */
 addEventListener('keydown',e=>{
   if(mode==='race'){
@@ -1658,15 +1819,15 @@ cv.addEventListener('pointerup',e=>{
   else if(dy<0)jump();
 });
 
-function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','qstart','jstart','wstart','mp','mpPick','mpReady','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
+function screens(id){for(const s of ['menu','solo','start','sstart','gstart','lstart','qstart','jstart','wstart','dstart','mp','mpPick','mpReady','end'])$(s).hidden=s!==id;if(id==='mpPick')onPickScreen()}
 function showEnd(m,t,x){$('endBack').textContent=MP.on?'Verbindung beenden':'Andere Spiele';$('medal').textContent=m;$('endTitle').textContent=t;$('endText').textContent=x;screens('end')}
 function setMode(m){
   mode=m;
   $('pad').hidden=m!=='race';$('pad2').hidden=m!=='stack';$('pad3').hidden=m!=='gift';$('pad4').hidden=m!=='sled';$('pad5').hidden=m!=='peng';
-  document.body.classList.toggle('land',m==='jump'||m==='snow');$('c').hidden=m==='snow';$('c3').hidden=m!=='snow';$('hud3').hidden=m!=='snow';const cw=m==='jump'?JW:W,ch=m==='jump'?JH:H;if(cv.width!==cw){cv.width=cw;cv.height=ch}
+  document.body.classList.toggle('land',m==='jump'||m==='snow');$('c').hidden=m==='snow'||m==='draw';if(m!=='draw'){$('drawUI').hidden=true;$('voteUI').hidden=true}$('c3').hidden=m!=='snow';$('hud3').hidden=m!=='snow';const cw=m==='jump'?JW:W,ch=m==='jump'?JH:H;if(cv.width!==cw){cv.width=cw;cv.height=ch}
   for(const k in touchBtn)delete touchBtn[k];
   if(m!=='jump'&&m!=='snow'&&document.fullscreenElement)try{document.exitFullscreen()}catch(e){}joy.on=false;held.u=held.d=false;held.l=held.r=false;
-  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':m==='gift'?'Trag die Geschenke zum Haus!':m==='sled'?'Saus den Berg hinunter!':m==='peng'?'Schubs die anderen ins Wasser!':m==='jump'?'Lauf und spring zum Weihnachtsbaum!':m==='snow'?'Triff die anderen mit Schneebällen!':'Such dir ein Spiel aus!';
+  $('sub').textContent=m==='race'?'Renn, sammle und weich aus!':m==='stack'?'Stapel die Heuballen immer höher!':m==='gift'?'Trag die Geschenke zum Haus!':m==='sled'?'Saus den Berg hinunter!':m==='peng'?'Schubs die anderen ins Wasser!':m==='jump'?'Lauf und spring zum Weihnachtsbaum!':m==='snow'?'Triff die anderen mit Schneebällen!':m==='draw'?'Mal das Wort so schön du kannst!':'Such dir ein Spiel aus!';
   $('keys').textContent=m==='race'?'Tastatur: ← → zum Ausweichen, Leertaste oder ↑ zum Springen. Auf dem Handy: wischen oder Knöpfe drücken.':m==='stack'?'Tippe ins Spiel, drück den Knopf oder die Leertaste, um den Heuballen fallen zu lassen.':m==='gift'?'Tastatur: ← → gedrückt halten zum Laufen, Leertaste oder ↑ zum Springen. Auf dem Handy: Knöpfe gedrückt halten.':m==='sled'?'Tastatur: ← → gedrückt halten zum Lenken. Auf dem Handy: Knöpfe gedrückt halten oder links/rechts ins Bild tippen.':m==='peng'?'Tastatur: Pfeiltasten zum Rutschen, Leertaste zum Schubsen. Auf dem Handy: Finger aufs Spielfeld legen und schieben, Knopf zum Schubsen.':m==='jump'?'Tastatur: ← → zum Laufen, Leertaste oder ↑ zum Springen (länger drücken = höher). Auf dem Handy: quer halten, Knöpfe auf dem Spielfeld.':'';
 }
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
@@ -1687,6 +1848,10 @@ $('lgo').onclick=lbegin;
 $('qgo').onclick=qbegin;
 $('jgo').onclick=jbegin;
 $('wgo').onclick=wbegin;
+const markT=()=>{for(const b of $('dtpick').children)b.classList.toggle('on',+b.dataset.m===dMin)};markT();
+$('dtpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;dMin=+b.dataset.m;try{localStorage.setItem('mal-minuten',dMin)}catch(_){}markT()};
+$('mDraw').onclick=()=>{setMode('menu');screens('dstart')};
+$('dgo').onclick=dbegin;
 $('mSnow').onclick=()=>{setMode('snow');loadThree().catch(()=>{});screens('wstart')};
 const wpick=$('wpick');wpick.innerHTML=SHIRTS.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
 wpick.onclick=e=>{const b=e.target.closest('button');if(!b)return;shirt=SHIRTS[b.dataset.i].c;markQ()};
@@ -1726,7 +1891,7 @@ const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.googl
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const peerOpts=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return {debug:0,config:ICE};const [host,port]=q.split(':');return {host,port:+port||9000,path:'/',secure:false,debug:0,config:ICE}})();
 const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
-const gameOf=g=>['stack','gift','sled','peng','jump','snow'].includes(g)?g:'race';
+const gameOf=g=>['stack','gift','sled','peng','jump','snow','draw'].includes(g)?g:'race';
 const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
 const cleanName=n=>String(n||'Freundin').slice(0,12);
 const charOf=c=>['santa','horse','deer'].includes(c)?c:'deer';
@@ -1848,7 +2013,7 @@ function dropGuest(c){
   const pid=c._pid;if(!pid||!MP.conns[pid])return;
   delete MP.conns[pid];delete MP.others[pid];
   if(!others().length){lost();return}
-  MP.conf=(MP.conf||[]).filter(p=>p!==pid);roster();
+  MP.conf=(MP.conf||[]).filter(p=>p!==pid);roster();if(mode==='draw'&&D){dCheck();dCheckVotes()}
   if(mode==='race'&&S.state==='over'||mode==='stack'&&T.state==='over'||mode==='gift'&&G.state==='over')mpEndText();
 }
 function roster(){
@@ -1880,6 +2045,10 @@ function onMsg(m){
   else if(m.t==='start'&&!MP.host){mpStart(gameOf(m.game),num(m.seed,0,2**31))}
   else if(m.t==='s'&&o){const f=o.f;f.td=num(m.d,-100,RACE+5000);f.tx=num(m.x,50,350);f.z=num(m.z,0,200);f.coins=num(m.coins,0,9999);if(m.fin){f.fin=true;f.place=num(m.place,1,10)}if(mode==='race'&&S.state==='over')mpEndText()}
   else if(m.t==='l'&&o){const q=o.sl;q.td=num(m.d,-100,SLRACE+5000);q.tx=num(m.x,0,400);q.z=num(m.z,0,200);q.coins=num(m.coins,0,9999);if(m.fin){q.fin=true;q.place=num(m.place,1,10)}if(mode==='sled'&&L.state==='over')mpEndText()}
+  else if(m.t==='di'&&MP.host&&o&&D&&okImg(m.img)){D.imgs[o.pid]=m.img;dCheck()}
+  else if(m.t==='dg'&&!MP.host&&D&&Array.isArray(m.list)){dVote(m.list.slice(0,MAXP).map(x=>({pid:String(x.pid),img:x.img})))}
+  else if(m.t==='dv'&&MP.host&&o&&D&&m.v&&typeof m.v==='object'){D.votes[o.pid]=m.v;dCheckVotes()}
+  else if(m.t==='dr'&&!MP.host&&D&&m.tot&&typeof m.tot==='object'){const t={};for(const [k,v] of Object.entries(m.tot))t[k]=num(v,0,999);dShowResults(t)}
   else if(m.t==='w'&&o&&SB){const k=SB.kids.find(k=>k.id===o.pid);if(k){k.tx=num(m.x,-40,40);k.tz=num(m.z,-40,40);k.ty=num(m.y,0,10);k.yaw=num(m.r,-100,100);if(!m.f&&k.frozen>0&&k.remote)k.frozen=Math.min(k.frozen,10);if(m.f&&k.frozen<=0)k.frozen=20}}
   else if(m.t==='wb'&&o&&SB&&T3&&mode==='snow'){sbAddBall({x:num(m.x,-40,40),y:num(m.y,0,10),z:num(m.z,-40,40),vx:num(m.vx,-30,30),vy:num(m.vy,-30,30),vz:num(m.vz,-30,30),owner:o.pid,life:180});const k=SB.kids.find(k=>k.id===o.pid);if(k)k.mesh.userData.arm.rotation.x=-2.2}
   else if(m.t==='wx'&&o&&SB){const v=SB.kids.find(k=>k.id===o.pid),by=String(m.by);if(v&&SB.score[by]!=null){sbHit(v,by);if(by!==MP.me)v.frozen=v.taken%3===0?150:0;const b=SB.balls.find(b=>b.owner===by&&Math.hypot(b.x-v.x,b.z-v.z)<2.5);if(b){b.dead=true;T3.scene.remove(b.m);sbPuff(b.x,b.y,b.z)}}}
@@ -1890,7 +2059,7 @@ function onMsg(m){
   else if(m.t==='pick'&&MP.host&&o){if(hostFree())openLobby(gameOf(m.game));else{MP.fpending=gameOf(m.game);sendTo(MP.conns[o.pid],{t:'busy'})}}
   else if(m.t==='conf'&&MP.host&&o){if(MP.lobby&&!MP.conf.includes(o.pid))MP.conf.push(o.pid);lobbySync()}
   else if(m.t==='unlobby'&&MP.host&&o){MP.lobby=null;MP.conf=[];lobbySync()}
-  else if(m.t==='lobby'&&!MP.host){MP.lobby=m.game?gameOf(m.game):null;MP.conf=Array.isArray(m.conf)?m.conf.map(String).slice(0,MAXP):[];lobbyShow()}
+  else if(m.t==='lobby'&&!MP.host){MP.lobby=m.game?gameOf(m.game):null;MP.conf=Array.isArray(m.conf)?m.conf.map(String).slice(0,MAXP):[];MP.dmin=[1,2,3].includes(+m.dmin)?+m.dmin:2;lobbyShow()}
   else if(m.t==='busy'){$('mpPickTitle').textContent='Die anderen spielen noch. Gleich geht\'s los!'}
 }
 function hostName(){return MP.host?'Du':(MP.others.h?MP.others.h.name:'?')}
@@ -1911,12 +2080,12 @@ function onPickScreen(){
   if(MP.host&&MP.fpending){const gm=MP.fpending;MP.fpending=null;openLobby(gm)}
 }
 /* Bereit-Runde: erst wenn alle "bereit" gedrückt haben, startet das Spiel bei allen gleichzeitig */
-const GNAME={snow:'❄️ Schneeballschlacht 3D',jump:'⛄ Winter-Hüpfabenteuer',peng:'🐧 Pinguin-Rutschpartie',race:'🏃‍♀️ Wettrennen',stack:'🌾 Heuballen-Turm',sled:'🛷 Schlittenrennen',gift:'🎁 Geschenke-Lauf'};
+const GNAME={draw:'🎨 Mal-Wettbewerb',snow:'❄️ Schneeballschlacht 3D',jump:'⛄ Winter-Hüpfabenteuer',peng:'🐧 Pinguin-Rutschpartie',race:'🏃‍♀️ Wettrennen',stack:'🌾 Heuballen-Turm',sled:'🛷 Schlittenrennen',gift:'🎁 Geschenke-Lauf'};
 MP.lobby=null;MP.conf=[];
 function hostFree(){return !$('mpPick').hidden||!$('end').hidden||!$('mpReady').hidden}
-function openLobby(game){MP.lobby=game;MP.conf=[];lobbySync()}
+function openLobby(game){MP.lobby=game;MP.conf=[];if(game==='draw'&&!MP.dmin)MP.dmin=dMin;lobbySync()}
 function lobbySync(){ // nur die Gastgeberin
-  mpSend({t:'lobby',game:MP.lobby,conf:MP.conf});lobbyShow();
+  mpSend({t:'lobby',game:MP.lobby,conf:MP.conf,dmin:MP.dmin||2});lobbyShow();
   const all=['h',...others().map(o=>o.pid)];
   if(MP.lobby&&all.every(p=>MP.conf.includes(p))){const g=MP.lobby;MP.lobby=null;MP.conf=[];setTimeout(()=>hostStart(g),300)}
 }
@@ -1924,12 +2093,14 @@ function lobbyShow(){
   if(!MP.lobby){if(!$('mpReady').hidden){pickTitle();screens('mpPick')}return}
   if(!$('mpPick').hidden)screens('mpReady');
   if(!$('end').hidden){$('endText').textContent=$('endText').textContent.replace(/ · Nächstes Spiel:.*$/,'')+' · Nächstes Spiel: '+GNAME[MP.lobby]+' – drück auf Nochmal!'}
+  $('rTime').hidden=MP.lobby!=='draw';if(MP.lobby==='draw'){for(const b of $('rtpick').children){b.classList.toggle('on',+b.dataset.m===(MP.dmin||2));b.disabled=!MP.host}$('rTimeHint').textContent=MP.host?'(du stellst ein)':'(stellt die Spielleiterin ein)'}
   $('readyGame').textContent=GNAME[MP.lobby];if(MP.lobby==='snow')loadThree().catch(()=>{});
   const rows=[{pid:MP.me,n:'Du'},...others().map(o=>({pid:o.pid,n:o.name}))];
   const ul=$('readyList');ul.textContent='';
   for(const r of rows){const li=document.createElement('li');const a=document.createElement('span');a.textContent=r.n+(r.pid==='h'?' 👑':'');const b=document.createElement('span');const ok=MP.conf.includes(r.pid);b.textContent=ok?'✅ bereit':'⏳ wartet';li.append(a,b);ul.append(li)}
   const me=MP.conf.includes(MP.me);$('readyBtn').disabled=me;$('readyBtn').textContent=me?'✅ Du bist bereit':'✋ Ich bin bereit!';
 }
+$('rtpick').onclick=e=>{const b=e.target.closest('button');if(!b||!MP.host||!MP.lobby)return;MP.dmin=+b.dataset.m;dMin=MP.dmin;lobbySync()};
 $('readyBtn').onclick=()=>{
   if(!MP.lobby||MP.conf.includes(MP.me))return;buzz(15);
   if(MP.host){MP.conf.push('h');lobbySync()}else{MP.conf.push(MP.me);lobbyShow();mpSend({t:'conf'})}
@@ -1938,7 +2109,7 @@ $('readyBack').onclick=()=>{if(MP.host){MP.lobby=null;MP.conf=[];lobbySync()}els
 function mpStart(game,seed){
   audio();setMode(game);resetOthers();MP.pending=MP.fpending=null;MP.lobby=null;MP.conf=[];
   rng=seeded(seed);
-  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='peng'){qreset();Q.state='count'}else if(game==='jump'){goLandscape();jreset();J.state='count'}else if(game==='snow'){goLandscape();sbStart()}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='count'}
+  if(game==='race'){reset();S.state='count'}else if(game==='sled'){lreset();L.state='count'}else if(game==='peng'){qreset();Q.state='count'}else if(game==='jump'){goLandscape();jreset();J.state='count'}else if(game==='snow'){goLandscape();sbStart()}else if(game==='draw'){dStart(DPROMPTS[Math.floor(rng()*DPROMPTS.length)])}else if(game==='gift'){greset();G.state='count'}else{sreset();T.state='count'}
   screens(null);
 }
 function hostStart(game){
@@ -1953,10 +2124,11 @@ $('pSled').onclick=()=>pickGame('sled');
 $('pPeng').onclick=()=>pickGame('peng');
 $('pJump').onclick=()=>pickGame('jump');
 $('pSnow').onclick=()=>pickGame('snow');
+$('pDraw').onclick=()=>pickGame('draw');
 // Ergebnis-Text für alle Mitspielerinnen
 function mpEndText(){
   const os=others();
-  if(mode==='snow')return; // Ergebnis steht schon (alle zählen dieselben Treffer)
+  if(mode==='snow'||mode==='draw')return; // Ergebnis steht schon (alle zählen dieselben Treffer)
   if(mode==='peng'){
     const alive=aliveCount()<=1;
     const rows=[{n:'Du',p:Q.me.place||1},...os.map(o=>({n:o.name,p:o.pg.out?o.pg.place:1}))].sort((a,b)=>a.p-b.p);
@@ -1992,7 +2164,7 @@ function board(vals){
 let last=0;
 function loop(ts){
   const dt=Math.min(3,last?(ts-last)/16.67:1);last=ts;
-  if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else if(mode==='sled'){lupdate(dt);ldraw()}else if(mode==='peng'){qupdate(dt);qdraw()}else if(mode==='jump'){jupdate(dt);jdraw()}else if(mode==='snow'){sbUpdate(dt);sbRender()}else{update(dt);draw()}
+  if(mode==='stack'){supdate(dt);sdraw()}else if(mode==='gift'){gupdate(dt);gdraw()}else if(mode==='sled'){lupdate(dt);ldraw()}else if(mode==='peng'){qupdate(dt);qdraw()}else if(mode==='jump'){jupdate(dt);jdraw()}else if(mode==='snow'){sbUpdate(dt);sbRender()}else if(mode==='draw'){dUpdate(dt)}else{update(dt);draw()}
   if(MP.on)MP.tick++;
   // Pinguine brauchen öfter Updates (Zusammenstöße), die anderen Spiele alle 5 Bilder
   if(MP.on&&mode==='peng'){if(MP.tick%3===0&&Q.state==='run')qsend()}
