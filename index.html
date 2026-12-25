@@ -79,6 +79,7 @@ input:focus-visible{outline:3px solid var(--acc)}
 .vbtns{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 #voteUI .ghost{color:#7c2d12}
 #quit{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));z-index:50;min-height:36px;padding:2px 12px;font-size:14px;background:rgba(15,23,42,.55);color:#fff;box-shadow:none;border-radius:999px}#quit[hidden]{display:none}
+#update{margin:0 0 8px;background:#fde047;color:#3a2500;font-size:15px;min-height:40px;padding:4px 16px}#update[hidden]{display:none}
 .dtop .dx{min-height:38px;min-width:38px;padding:0 8px;font-size:18px;background:#fff;color:#7c2d12;box-shadow:0 3px 0 #d6d3d1;flex:none}
 .dtop b{flex:1}
 .rtime{}#rTime[hidden]{display:none}#rTime p{margin:0}
@@ -122,6 +123,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
 <p class="sub" id="sub">Such dir ein Spiel aus!</p>
 <p class="mpbar" id="mpBar" hidden></p>
 <button id="quit" hidden aria-label="Spiel beenden">✖ Beenden</button>
+<button id="update" hidden>🔄 Neue Version! Tippen zum Aktualisieren</button>
 <div id="wrap">
   <canvas id="c" width="400" height="640"></canvas>
   <canvas id="c3" hidden></canvas>
@@ -157,7 +159,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button id="mMulti"><span>👯</span><div>Zusammen spielen<small>Mit bis zu 5 Freundinnen übers Internet</small></div></button>
     </div>
     <button class="ghost" id="vibBtn" hidden></button>
-    <p class="ver">Version 2.8 · 22.12.2026, 15:38 Uhr</p>
+    <p class="ver">Version 2.9 · 25.12.2026, 19:48 Uhr</p>
   </div>
   <div class="screen" id="solo" hidden>
     <h2>Welches Spiel?</h2>
@@ -258,6 +260,7 @@ body.land #wrap{aspect-ratio:16/9;width:min(960px,96vw,calc((100vh - 70px)*16/9)
       <button class="inv-wa">📲 Per WhatsApp einladen</button>
       <button class="inv-copy ghost">🔗 Link kopieren</button>
     </div>
+    <p class="ver" id="mpVer"></p>
     <button class="ghost" data-menu>Zurück zum Menü</button>
   </div>
   <div class="screen" id="mpPick" hidden>
@@ -1906,6 +1909,7 @@ $('vibBtn').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem('spiele-vibration
 // Wer zuerst das Geheimwort eintippt, wird "Gastgeberin" (host). Alle anderen verbinden sich mit ihr,
 // sie leitet die Nachrichten an alle weiter.
 const PREFIX='ellaspiele-v2-',MAXP=6;
+const APPVER='2.9'; // bei Änderungen am Zusammenspielen hochzählen (muss zur Version auf der Startseite passen)
 const PCOL=['#ff4fa3','#2f8cff','#ff8a1f','#8b5cf6','#14b8a6','#ef4444'];
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun3.l.google.com:19302']},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
@@ -1937,6 +1941,7 @@ function mpClose(){
   try{p&&p.destroy()}catch(e){}
   rng=Math.random;try{updateBar()}catch(e){}return was}
 function showConnect(msg){$('mpJoinArea').hidden=false;$('mpInvite').hidden=true;status(msg||'')}
+$('mpVer').textContent='Deine Version: '+APPVER+' · Alle brauchen dieselbe Version.';
 $('mMulti').onclick=()=>{setMode('menu');$('mpNew').hidden=false;$('mpOrTxt').textContent='oder ein Geheimwort eingeben, das ihr euch ausgedacht habt:';showConnect('');screens('mp')};
 function connect(){
   const word=norm($('roomWord').value);
@@ -1997,6 +2002,10 @@ for(const b of document.querySelectorAll('.inv-copy'))b.onclick=()=>copyInvite(b
 $('roomWord').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
 function netErr(e){return e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Keine Verbindung zum Internet-Vermittler. Versuch es gleich nochmal.':e.type==='browser-incompatible'?'Dieser Browser kann das leider nicht.':'Hoppla, das hat nicht geklappt. Versuch es nochmal.'}
 function rejoin(){const w=MP.word;mpClose();setMode('menu');reset();screens('mp');$('roomWord').value=w;status('Neu verbinden…');setTimeout(connect,500+Math.random()*1500)}
+function verMismatch(v){
+  const other=v?'Version '+String(v).slice(0,8):'eine ältere Version';
+  backToConnect(`🔄 Ihr habt verschiedene Versionen! Du hast Version ${APPVER}, die Spielleiterin hat ${other}. Bitte ALLE die Seite neu laden (Seite nach unten ziehen oder 🔄 drücken) und dann nochmal verbinden.`);
+}
 function backToConnect(msg){mpClose();setMode('menu');reset();screens('mp');showConnect(msg)}
 function lost(){if(!MP.on)return;backToConnect('Die Verbindung wurde beendet. Drück auf Verbinden, um es nochmal zu versuchen.')}
 addEventListener('pagehide',()=>mpClose());
@@ -2015,11 +2024,12 @@ function hostWire(c){
   c.on('data',raw=>{
     const m=parse(raw);if(!m)return;c._rx=Date.now();
     if(m.t==='hello'&&!c._pid){
+      if(m.ver!==APPVER){const msg='🔄 '+cleanName(m.name)+' hat eine andere Version und konnte nicht beitreten. Sie muss die Seite neu laden.';if(MP.on)$('mpRoster').textContent=msg;else status(msg);sendTo(c,{t:'oldver',ver:APPVER});setTimeout(()=>{try{c.close()}catch(e){}},800);return}
       if(others().length>=MAXP-1){sendTo(c,{t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},500);return}
       const used=new Set(others().map(o=>o.col));let slot=1;while(used.has(PCOL[slot]))slot++;
       const pid='p'+Math.random().toString(36).slice(2,8);
       c._pid=pid;MP.conns[pid]=c;MP.others[pid]=newOther(pid,cleanName(m.name),PCOL[slot],charOf(m.char));
-      sendTo(c,{t:'welcome',pid});
+      sendTo(c,{t:'welcome',pid,ver:APPVER});
       if(!MP.on){MP.on=true;clearTimeout(retryT);screens('mpPick')}
       roster();return}
     if(!c._pid)return;
@@ -2048,13 +2058,14 @@ function guestWire(c){
   const t=setTimeout(()=>{if(MP.conn===c&&!c.open)retry()},[5000,7000,10000,14000,18000,20000][MP.tries||0]||20000);
   status(MP.tries?'Verbinde… Versuch '+(MP.tries+1)+' von 6':'Verbinde mit den anderen…');
   c.on('open',()=>{clearTimeout(t);clearTimeout(retryT);MP.on=true;MP.lastRx=Date.now();
-    sendTo(c,{t:'hello',name:myName(),char:gchar});pickTitle();screens('mpPick')});
+    sendTo(c,{t:'hello',name:myName(),char:gchar,ver:APPVER});pickTitle();screens('mpPick')});
   c.on('data',raw=>{MP.lastRx=Date.now();const m=parse(raw);if(m)onMsg(m)});
   c.on('close',()=>{if(MP.conn===c)lost()});
 }
 function onMsg(m){
   const o=typeof m.pid==='string'?MP.others[m.pid]:null;
-  if(m.t==='welcome'&&!MP.host){MP.me=String(m.pid)}
+  if(m.t==='welcome'&&!MP.host){MP.me=String(m.pid);if(m.ver!==APPVER)verMismatch(m.ver)}
+  else if(m.t==='oldver'&&!MP.host){verMismatch(m.ver)}
   else if(m.t==='roster'&&!MP.host&&Array.isArray(m.list)){
     const keep=MP.others;MP.others={};
     for(const p of m.list.slice(0,MAXP)){const pid=String(p.pid);if(pid===MP.me)continue;
@@ -2203,6 +2214,11 @@ function loop(ts){
 }
 setMode('menu');
 requestAnimationFrame(loop);
+// Gibt es eine neuere Version auf der Seite? Dann Knopf zum Aktualisieren zeigen
+function checkUpdate(){fetch(location.pathname+'?neu='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPVER='([0-9.]+)'/);if(m&&m[1]!==APPVER)$('update').hidden=false}).catch(()=>{})}
+$('update').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+(location.search.includes('raum=')?'&'+location.search.slice(1).split('&').filter(x=>x.startsWith('raum=')||x.startsWith('peer=')).join('&'):''))};
+checkUpdate();setInterval(()=>{if(mode==='menu')checkUpdate()},5*60*1000);
+$('mMulti').addEventListener('click',checkUpdate);
 // Mit Einladungs-Link geöffnet? (…?raum=PONY57)
 {const w=norm(new URLSearchParams(location.search).get('raum')||'').slice(0,16);
  if(w.length>=3){$('roomWord').value=w;screens('mp');showConnect('Du wurdest zum Spielen eingeladen! 🎉 Gib deinen Namen ein und drück auf „Los“.');

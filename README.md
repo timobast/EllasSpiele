@@ -27,4 +27,4 @@ Die Seite läuft über GitHub Pages: `index.html` öffnen, fertig. Es gibt keine
 
 ## Version
 
-Die Versionsnummer mit Datum und Uhrzeit steht unten auf der Startseite (`<p class="ver">` in `index.html`). Bei jedem Update dort hochzählen.
+Die Versionsnummer mit Datum und Uhrzeit steht unten auf der Startseite (`<p class="ver">` in `index.html`). Bei jedem Update dort hochzählen und `APPVER` im Code auf dieselbe Nummer setzen: Beim Zusammenspielen müssen alle dieselbe Version haben, sonst zeigt das Spiel einen Hinweis. Außerdem prüft die Seite beim Öffnen, ob es eine neuere Version gibt, und bietet „🔄 Aktualisieren“ an.
